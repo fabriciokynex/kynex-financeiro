@@ -81,6 +81,25 @@ $$;
 revoke all on function public.is_workspace_member(uuid) from public;
 grant execute on function public.is_workspace_member(uuid) to authenticated;
 
+create or replace function public.can_edit_workspace(target_workspace_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.workspace_members wm
+    where wm.workspace_id = target_workspace_id
+      and wm.user_id = auth.uid()
+      and wm.role in ('owner','admin','member')
+  );
+$;
+
+revoke all on function public.can_edit_workspace(uuid) from public;
+grant execute on function public.can_edit_workspace(uuid) to authenticated;
+grant select on public.workspaces, public.workspace_members to authenticated;
+
 alter table public.workspaces enable row level security;
 alter table public.workspace_members enable row level security;
 
@@ -104,11 +123,11 @@ begin
     execute format('drop policy if exists "Workspace members can read %I" on public.%I', tbl, tbl);
     execute format('create policy "Workspace members can read %I" on public.%I for select to authenticated using (public.is_workspace_member(workspace_id))', tbl, tbl);
     execute format('drop policy if exists "Workspace members can insert %I" on public.%I', tbl, tbl);
-    execute format('create policy "Workspace members can insert %I" on public.%I for insert to authenticated with check (public.is_workspace_member(workspace_id) and owner_id = auth.uid())', tbl, tbl);
+    execute format('create policy "Workspace members can insert %I" on public.%I for insert to authenticated with check (public.can_edit_workspace(workspace_id) and owner_id = auth.uid())', tbl, tbl);
     execute format('drop policy if exists "Workspace members can update %I" on public.%I', tbl, tbl);
-    execute format('create policy "Workspace members can update %I" on public.%I for update to authenticated using (public.is_workspace_member(workspace_id)) with check (public.is_workspace_member(workspace_id))', tbl, tbl);
+    execute format('create policy "Workspace members can update %I" on public.%I for update to authenticated using (public.can_edit_workspace(workspace_id)) with check (public.can_edit_workspace(workspace_id))', tbl, tbl);
     execute format('drop policy if exists "Workspace members can delete %I" on public.%I', tbl, tbl);
-    execute format('create policy "Workspace members can delete %I" on public.%I for delete to authenticated using (public.is_workspace_member(workspace_id))', tbl, tbl);
+    execute format('create policy "Workspace members can delete %I" on public.%I for delete to authenticated using (public.can_edit_workspace(workspace_id))', tbl, tbl);
   end loop;
 end $$;
 
