@@ -102,12 +102,12 @@ function addItem(e,type){e.preventDefault();const obj=Object.fromEntries(new For
 function removeItem(type,id){if(!confirm('Excluir este registro?'))return;db[type]=db[type].filter(x=>x.id!==id);save()}
 function rows(type,cols){return db[type].map(x=>'<tr>'+cols.map(c=>'<td>'+esc(c==='amount'||c==='balance'||c==='limit'||c==='target'||c==='saved'?money(x[c]):x[c])+'</td>').join('')+'<td><button class="btn danger" onclick="removeItem(\''+type+'\',\''+x.id+'\')">Excluir</button></td></tr>').join('')||'<tr><td colspan="'+(cols.length+1)+'" class="empty">Nenhum registro cadastrado.</td></tr>'}
 function render(){
- const now=new Date(),monthKey=now.toISOString().slice(0,7),monthLabel=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const now=new Date(),monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),monthLabel=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
  const monthTx=db.transactions.filter(x=>(x.date||'').slice(0,7)===monthKey);
  const income=monthTx.filter(x=>x.type==='Receita').reduce((a,x)=>a+Number(x.amount||0),0);
  const expenses=monthTx.filter(x=>x.type==='Despesa').reduce((a,x)=>a+Number(x.amount||0),0);
  const result=income-expenses,rate=income>0?Math.round(result/income*100):0;
- document.getElementById('income').textContent=money(income);document.getElementById('expenses').textContent=money(expenses);document.getElementById('balance').textContent=money(result);document.getElementById('count').textContent=monthTx.length;
+ document.getElementById('income').textContent=money(income);document.getElementById('expenses').textContent=money(expenses);document.getElementById('balance').textContent=money(result);
  document.getElementById('savingRate').textContent=rate+'%';document.getElementById('dashMonth').textContent=monthLabel.charAt(0).toUpperCase()+monthLabel.slice(1);
  const months=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return {key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}}); 
  const sums=months.map(m=>({ ...m,inc:0,exp:0 }));db.transactions.forEach(t=>{const s=sums.find(x=>x.key===(t.date||'').slice(0,7));if(s){if(t.type==='Receita')s.inc+=Number(t.amount||0);else s.exp+=Number(t.amount||0)}});
