@@ -14,9 +14,8 @@
   .layout{display:block;min-height:100dvh}
   .sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(10,17,30,.96);border-right:0;border-top:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
   .brand{display:none}
-  .sidebar nav{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 0 2px;overscroll-behavior-x:contain}
-  .sidebar nav::-webkit-scrollbar{display:none}
-  .sidebar nav button{flex:0 0 auto;width:auto;min-width:66px;margin:0;padding:9px 10px;border-radius:10px;text-align:center;font-size:11px;line-height:1.2}
+  .sidebar nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;width:100%;overflow:visible;padding:0 2px}
+  .sidebar nav button{flex:1 1 70px;width:auto;min-width:0;max-width:150px;margin:0;padding:9px 8px;border-radius:10px;text-align:center;font-size:11px;line-height:1.2;white-space:nowrap}
   .main{width:100%;min-width:0}
   .top{position:sticky;top:0;z-index:20;padding:14px 16px;background:rgba(13,23,39,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
   .top h1{font-size:18px}
@@ -37,7 +36,8 @@
   #toast{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));text-align:center}
 }
 @media(max-width:380px){
-  .sidebar nav button{min-width:60px;padding:8px 8px;font-size:10px}
+  .sidebar nav{gap:4px}
+  .sidebar nav button{flex-basis:64px;padding:8px 5px;font-size:10px}
   .content{padding-left:10px;padding-right:10px}
   .kpis{gap:7px}
   .value{font-size:19px}
