@@ -174,6 +174,13 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
  #desktopMovementsGroup{display:none!important}
  .sidebar nav .mobile-only-nav{display:flex!important}
 }
+
+/* Consistent outlined navigation icons */
+.mobile-nav-icon{display:flex;align-items:center;justify-content:center;width:24px;height:22px}
+.mobile-nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav .nav-group-toggle span{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:0}
+#nav .nav-group-toggle span:before{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .18s}
+#nav .nav-group.open .nav-group-toggle span:before{transform:rotate(225deg);margin-top:4px}
 </style></head>
 <body>
 <div id="entryGate" class="entry-gate"></div>
@@ -191,10 +198,10 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 </nav></aside>
 <div id="mobileNavOverlay" class="mobile-nav-overlay"></div>
 <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navegação principal">
-<a data-page="dashboard" href="#dashboard"><span class="mobile-nav-icon">⌂</span><span>Início</span></a>
-<a data-page="transactions" href="#transactions"><span class="mobile-nav-icon">⇄</span><span>Movimentações</span></a>
-<a data-page="accounts" href="#accounts"><span class="mobile-nav-icon">▣</span><span>Contas</span></a>
-<button type="button" id="mobileMoreButton" aria-expanded="false"><span class="mobile-nav-icon">☰</span><span>Menu</span></button>
+<a data-page="dashboard" href="#dashboard"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Início</span></a>
+<a data-page="transactions" href="#transactions"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></span><span>Movimentações</span></a>
+<a data-page="accounts" href="#accounts"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/></svg></span><span>Contas</span></a>
+<button type="button" id="mobileMoreButton" aria-expanded="false"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Menu</span></button>
 </nav>
 <main class="main"><div class="content">
 <section class="page active" id="dashboard">
@@ -296,13 +303,42 @@ const expenseCategories=['Alimentação','Mercado','Moradia','Água','Energia el
 const revenueCategories=['Salário','Renda extra','Freelance / serviços','Vendas','Reembolso','Rendimentos','Presente','Outros'];
 const billCategories=['Fatura de cartão','Conta bancária','Água','Energia elétrica','Internet e telefone','Aluguel / condomínio','Financiamento / empréstimo','Plano de saúde','Impostos e taxas','Assinaturas','Outros'];
 function categoryOptions(items){return items.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');}
-function showForm(type){const schemas={transactions:[['description','Descrição','text'],['category','Categoria','select:'+expenseCategories.join('|')],['date','Data da compra / despesa','date'],['amount','Valor (R$)','money']],bills:[['description','Descrição da conta / cartão','text'],['category','Tipo de conta','select:'+billCategories.join('|')],['institution','Banco / cartão / instituição','text'],['due','Vencimento','date'],['amount','Valor a pagar (R$)','money']]};const fields=schemas[type];if(!fields)return;const formId=type==='transactions'?'transactionForm':'billForm';document.getElementById(formId).innerHTML='<form class="panel form" onsubmit="addItem(event,\''+type+'\')">'+fields.map(([n,l,t])=>'<label>'+l+(t.startsWith('select:')?'<select name="'+n+'" required>'+categoryOptions(t.slice(7).split('|'))+'</select>':'<input name="'+n+'" type="'+(t==='money'?'text':t)+'" '+(t==='money'?'inputmode="decimal" data-money autocomplete="off" placeholder="0,00"':'')+' required>')+'</label>').join('')+'<div class="full row"><button class="btn primary">Salvar</button><button type="button" class="btn" onclick="document.getElementById(\''+formId+'\').innerHTML=\'\'">Cancelar</button></div></form>';wireMoneyInputs();}
+function showForm(type){
+ const currentMonth=new Date().toISOString().slice(0,7);
+ const schemas={
+ transactions:[['description','Descrição','text'],['category','Categoria','select:'+expenseCategories.join('|')],['date','Data da compra / despesa','date'],['amount','Valor (R$)','money']],
+ accounts:[['name','Nome da conta','text'],['institution','Banco / instituição','text'],['type','Tipo de conta','select:Corrente|Poupança|Carteira|Dinheiro|Outra'],['balance','Saldo inicial (R$)','money']],
+ cards:[['name','Nome do cartão','text'],['institution','Banco / instituição','text'],['limit','Limite (R$)','money'],['closing','Dia de fechamento','number'],['dueDay','Dia de vencimento','number']],
+ bills:[['description','Descrição da conta / cartão','text'],['category','Tipo de conta','select:'+billCategories.join('|')],['institution','Banco / cartão / instituição','text'],['due','Vencimento','date'],['amount','Valor a pagar (R$)','money']],
+ budgets:[['category','Categoria','select:'+expenseCategories.join('|')],['limit','Limite mensal (R$)','money'],['month','Mês de referência','month']],
+ goals:[['name','Nome da meta','text'],['target','Valor desejado (R$)','money'],['saved','Valor já guardado (R$)','money'],['targetDate','Data desejada','date']],
+ investments:[['name','Nome do investimento','text'],['institution','Instituição','text'],['type','Tipo de investimento','select:Renda fixa|CDB|Tesouro Direto|Poupança|Ações|Fundos|ETF|Criptomoedas|Outro'],['amount','Valor aplicado (R$)','money']]
+ };
+ const fields=schemas[type];if(!fields){toast('Formulário indisponível para este módulo.');return;}
+ const formId={transactions:'transactionForm',accounts:'accountForm',cards:'cardForm',bills:'billForm',budgets:'budgetForm',goals:'goalForm',investments:'investmentForm'}[type];
+ const inputs=fields.map(([n,l,t])=>'<label>'+l+(t.startsWith('select:')?'<select name="'+n+'" required>'+categoryOptions(t.slice(7).split('|'))+'</select>':'<input name="'+n+'" type="'+(t==='money'?'text':t)+'" '+(t==='money'?'inputmode="decimal" data-money autocomplete="off" placeholder="0,00"':'')+(n==='month'?' value="'+currentMonth+'"':'')+(n==='closing'||n==='dueDay'?' min="1" max="31"':'')+' required>')+'</label>').join('');
+ document.getElementById(formId).innerHTML='<form class="panel form" onsubmit="addItem(event,\''+type+'\')"><div class="full"><h3>Novo cadastro</h3></div>'+inputs+'<div class="full row"><button class="btn primary" type="submit">Salvar</button><button type="button" class="btn" onclick="document.getElementById(\''+formId+'\').innerHTML=\'\'">Cancelar</button></div></form>';
+ wireMoneyInputs();
+}
 function showRevenueForm(){document.getElementById('revenueForm').innerHTML='<form class="panel form" onsubmit="addRevenue(event)"><label>Descrição / origem<input name="description" placeholder="Ex.: Salário, venda, pagamento" required></label><label>Categoria<select name="category" required>'+categoryOptions([...revenueCategories,'Recebimento de terceiros'])+'</select></label><label>Data do recebimento<input name="date" type="date" required></label><label>Valor recebido (R$)<input name="amount" type="text" inputmode="decimal" data-money autocomplete="off" placeholder="0,00" required></label><div class="full row"><button class="btn primary">Salvar receita</button><button type="button" class="btn" onclick="document.getElementById(\'revenueForm\').innerHTML=\'\'">Cancelar</button></div></form>';wireMoneyInputs();}
 function formatMoneyField(el,final=false){const raw=el.value;const digits=raw.replace(/\D/g,'');if(!digits){el.value='';return;}let integer,decimal;if(raw.includes(',')){const clean=raw.replace(/[^0-9,]/g,'');const parts=clean.split(',');integer=(parts[0]||'').replace(/\D/g,'');decimal=(parts[1]||'').replace(/\D/g,'').slice(0,2);if(final)decimal=decimal.padEnd(2,'0');}else{integer=digits;decimal=final?'00':null;}integer=integer.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');el.value=(integer||'0')+(decimal===null?'':','+decimal);}
 function wireMoneyInputs(){document.querySelectorAll('input[data-money]').forEach(el=>{el.addEventListener('input',()=>formatMoneyField(el,false));el.addEventListener('blur',()=>{if(el.value)formatMoneyField(el,true);});});}
 function parseMoney(value){if(typeof value==='number')return value;const normalized=String(value||'').replace(/\./g,'').replace(',','.').replace(/[^0-9.]/g,'');return Number(normalized)||0;}
 function addRevenue(e){e.preventDefault();const o=Object.fromEntries(new FormData(e.target));o.id=crypto.randomUUID();o.type='Receita';o.amount=parseMoney(o.amount);db.transactions.unshift(o);document.getElementById('revenueForm').innerHTML='';save();goPage('revenues');}
-function addItem(e,type){e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));obj.id=crypto.randomUUID();if(obj.amount!==undefined)obj.amount=parseMoney(obj.amount);if(type==='bills'){obj.status='pending';obj.kind=obj.category;}db[type].unshift(obj);document.getElementById(type==='transactions'?'transactionForm':'billForm').innerHTML='';save()}
+function addItem(e,type){
+ e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));obj.id=crypto.randomUUID();
+ const moneyFields={transactions:['amount'],accounts:['balance'],cards:['limit'],bills:['amount'],budgets:['limit'],goals:['target','saved'],investments:['amount']};
+ (moneyFields[type]||[]).forEach(k=>{if(obj[k]!==undefined)obj[k]=parseMoney(obj[k]);});
+ if(type==='bills'){obj.status='pending';obj.kind=obj.category;}
+ if(type==='accounts'&&!obj.type)obj.type='Corrente';
+ if(type==='investments'){obj.investedAmount=obj.amount;obj.currentAmount=obj.amount;}
+ if(type==='goals'&&!obj.saved)obj.saved=0;
+ if(!db[type])return toast('Módulo inválido.');
+ db[type].unshift(obj);
+ const formId={transactions:'transactionForm',accounts:'accountForm',cards:'cardForm',bills:'billForm',budgets:'budgetForm',goals:'goalForm',investments:'investmentForm'}[type];
+ if(formId)document.getElementById(formId).innerHTML='';
+ save();toast('Cadastro salvo com sucesso.');
+}
 function markBillPaid(id){const b=db.bills.find(x=>x.id===id);if(!b||b.status==='paid')return;if(!confirm('Marcar esta conta como paga e registrar a saída em Transações?'))return;b.status='paid';if(!b.linkedTransactionId){const t={id:crypto.randomUUID(),description:b.description,category:b.category||'Conta paga',date:new Date().toISOString().slice(0,10),amount:Number(b.amount||0),type:'Despesa',sourceBillId:b.id};db.transactions.unshift(t);b.linkedTransactionId=t.id;}save();}
 function removeItem(type,id){if(!confirm('Excluir este registro?'))return;db[type]=db[type].filter(x=>x.id!==id);save()}
 function renderTransactionRows(kind){const items=db.transactions.filter(x=>x.type===kind).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return items.map(x=>'<tr><td>'+esc(x.description)+'</td><td>'+esc(x.category||'Sem categoria')+'</td><td>'+esc(x.date||'')+'</td><td>'+money(x.amount)+'</td><td><button class="btn danger" onclick="removeItem(\'transactions\',\''+x.id+'\')">Excluir</button></td></tr>').join('')||'<tr><td colspan="5" class="empty">Nenhum registro cadastrado.</td></tr>';}
