@@ -161,8 +161,19 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
  .content{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
 }
 
+/* Desktop keeps the original grouped sidebar; mobile gets its own drawer and bottom bar */
 .mobile-only-nav{display:none!important}
-@media(max-width:700px){#desktopMovementsGroup{display:none!important}.sidebar nav .mobile-only-nav{display:flex!important}}
+#desktopMovementsGroup{display:flex}
+@media(min-width:701px){
+ #desktopMovementsGroup{display:flex!important}
+ .sidebar nav .mobile-only-nav{display:none!important}
+ #mobileBottomNav,.mobile-nav-overlay{display:none!important}
+ .sidebar{transform:none!important;position:sticky!important;top:0!important;bottom:auto!important;width:auto!important;height:auto!important;box-shadow:none!important}
+}
+@media(max-width:700px){
+ #desktopMovementsGroup{display:none!important}
+ .sidebar nav .mobile-only-nav{display:flex!important}
+}
 </style></head>
 <body>
 <div id="entryGate" class="entry-gate"></div>
