@@ -312,10 +312,11 @@ if(!keys.receivables)keys.receivables='kynex_receivables';
 try{db.receivables=JSON.parse(localStorage.getItem(keys.receivables)||'[]')}catch{db.receivables=[]}
 
 
+function findKynexPage(id){return Array.from(document.querySelectorAll('.page[id]')).find(el=>el.id===id)||null;}
 activatePage=function(id,button){
- const target=document.getElementById(id);
- if(!target||!target.classList.contains('page'))return false;
- document.querySelectorAll('main .page').forEach(page=>{
+ const target=findKynexPage(id);
+ if(!target)return false;
+ document.querySelectorAll('.page[id]').forEach(page=>{
   const active=page===target;
   page.classList.toggle('active',active);
   page.hidden=!active;
@@ -328,13 +329,27 @@ activatePage=function(id,button){
  });
  return false;
 };
- 
-function syncNavigationState(){const page=(location.hash||'#dashboard').slice(1);document.querySelectorAll('#nav a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
-function navigateToPage(page,updateHistory=true){const target=document.getElementById(page);if(!target)return false;const nextHash='#'+page;if(updateHistory&&location.hash!==nextHash)history.pushState({page},'',nextHash);activatePage(page);syncNavigationState();return false;}
-document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link)return;const page=link.getAttribute('href').slice(1);if(!document.getElementById(page))return;event.preventDefault();navigateToPage(page);});
+function syncNavigationState(){
+ const page=(location.hash||'#dashboard').slice(1);
+ activatePage(page);
+}
+function navigateToPage(page,updateHistory=true){
+ if(!findKynexPage(page))return false;
+ const nextHash='#'+page;
+ if(updateHistory&&location.hash!==nextHash)history.pushState({page},'',nextHash);
+ activatePage(page);
+ return false;
+}
+document.addEventListener('click',event=>{
+ const link=event.target.closest('#nav a[data-page], a[href^="#"]');
+ if(!link)return;
+ const page=link.dataset.page||link.getAttribute('href').slice(1);
+ if(!findKynexPage(page))return;
+ event.preventDefault();
+ navigateToPage(page);
+});
 window.addEventListener('popstate',()=>navigateToPage((location.hash||'#dashboard').slice(1),false));
 window.addEventListener('hashchange',()=>navigateToPage((location.hash||'#dashboard').slice(1),false));
-document.addEventListener('DOMContentLoaded',syncNavigationState);
 syncNavigationState();
 function localToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function personOptions(){return [...new Map(db.receivables.map(r=>[r.personId,r.person])).entries()].map(([id,n])=>'<option value="'+esc(id)+'">'+esc(n)+'</option>').join('')}
