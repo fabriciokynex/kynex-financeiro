@@ -123,12 +123,34 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 .dash-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}.receivable-kpi{display:block;color:inherit;text-decoration:none;transition:transform .18s,border-color .18s}.receivable-kpi:hover{transform:translateY(-2px);border-color:rgba(49,220,168,.4)}
 @media(max-width:1100px){.dash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Menu compacto por categorias */
+#nav{display:flex;flex-direction:column;gap:5px;max-height:calc(100vh - 100px);overflow-y:auto;overflow-x:visible;scrollbar-width:thin;padding-right:2px}
+#nav>a,#nav .nav-group-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:39px;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:650;text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer}
+#nav>a:hover,#nav .nav-group-toggle:hover{background:rgba(49,220,168,.08);color:var(--text)}
+#nav>a.active,#nav .nav-group.has-active>.nav-group-toggle{background:rgba(49,220,168,.14);border-color:rgba(49,220,168,.3);color:#65e8bd;box-shadow:inset 3px 0 #35d6a7}
+#nav .nav-group-toggle span{font-size:15px;color:#67dcb7;transition:transform .18s}
+#nav .nav-group.open .nav-group-toggle span{transform:rotate(180deg)}
+#nav .nav-submenu{display:none;flex-direction:column;gap:3px;padding:4px 0 5px 12px}
+#nav .nav-group.open .nav-submenu{display:flex}
+#nav .nav-submenu a{display:block;padding:9px 11px;border-radius:8px;color:var(--muted);font-size:12px;text-decoration:none;border-left:1px solid rgba(49,220,168,.2)}
+#nav .nav-submenu a:hover,#nav .nav-submenu a.active{background:rgba(49,220,168,.09);color:#65e8bd}
+@media(max-width:850px){#nav{max-height:none;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:visible;gap:6px;padding:0 2px 3px}.sidebar nav>a,.sidebar nav .nav-group{flex:0 0 auto}.sidebar nav>a,.sidebar nav .nav-group-toggle{width:auto;min-height:40px;padding:9px 12px;font-size:12px}.sidebar nav .nav-group{position:relative}.sidebar nav .nav-submenu{position:absolute;bottom:calc(100% + 10px);left:0;min-width:190px;max-height:55vh;overflow:auto;padding:7px;background:rgba(7,19,17,.98);border:1px solid rgba(49,220,168,.25);border-radius:12px;box-shadow:0 14px 35px rgba(0,0,0,.38);z-index:1200}.sidebar nav .nav-submenu a{white-space:nowrap;padding:10px 12px}}
+@media(max-width:700px){#nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:visible!important;max-height:none!important}.sidebar nav .nav-group{flex:0 0 auto!important}.sidebar nav .nav-group-toggle{width:auto!important;white-space:nowrap!important}}
 </style></head>
 <body>
 <div id="entryGate" class="entry-gate"></div>
 <div class="layout">
 <aside class="sidebar"><div class="brand">KYN<span>EX</span></div><nav id="nav">
-<a class="active" data-page="dashboard" href="#dashboard">Visão geral</a><a data-page="transactions" href="#transactions">Transações</a><a data-page="revenues" href="#revenues">Receitas</a><a data-page="accounts" href="#accounts">Contas</a><a data-page="cards" href="#cards">Cartões</a><a data-page="bills" href="#bills">Contas a pagar</a><a data-page="receivables" href="#receivables">A receber</a><a data-page="loans" href="#loans">Empréstimos</a><a data-page="budgets" href="#budgets">Orçamentos</a><a data-page="goals" href="#goals">Metas</a><a data-page="investments" href="#investments">Investimentos</a><a data-page="reports" href="#reports">Relatórios</a><a data-page="settings" href="#settings">Configurações</a>
+<a class="active" data-page="dashboard" href="#dashboard">Visão geral</a>
+<div class="nav-group"><button type="button" class="nav-group-toggle" data-nav-group="movements" aria-expanded="false">Movimentações <span>⌄</span></button><div class="nav-submenu"><a data-page="transactions" href="#transactions">Transações</a><a data-page="revenues" href="#revenues">Receitas</a></div></div>
+<div class="nav-group"><button type="button" class="nav-group-toggle" data-nav-group="accounts" aria-expanded="false">Contas e cartões <span>⌄</span></button><div class="nav-submenu"><a data-page="accounts" href="#accounts">Contas</a><a data-page="cards" href="#cards">Cartões</a></div></div>
+<div class="nav-group"><button type="button" class="nav-group-toggle" data-nav-group="commitments" aria-expanded="false">Compromissos <span>⌄</span></button><div class="nav-submenu"><a data-page="bills" href="#bills">Contas a pagar</a><a data-page="receivables" href="#receivables">Valores a receber</a></div></div>
+<a data-page="loans" href="#loans">Empréstimos</a>
+<div class="nav-group"><button type="button" class="nav-group-toggle" data-nav-group="planning" aria-expanded="false">Planejamento <span>⌄</span></button><div class="nav-submenu"><a data-page="budgets" href="#budgets">Orçamentos</a><a data-page="goals" href="#goals">Metas</a></div></div>
+<a data-page="investments" href="#investments">Investimentos</a>
+<a data-page="reports" href="#reports">Relatórios</a>
+<a data-page="settings" href="#settings">Configurações</a>
 </nav></aside>
 <main class="main"><div class="content">
 <section class="page active" id="dashboard">
@@ -329,6 +351,7 @@ activatePage=function(id,button){
   const active=link.dataset.page===id;
   link.classList.toggle('active',active);
   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  const group=link.closest('.nav-group');if(group)group.classList.toggle('has-active',active);
  });
  return false;
 };
@@ -344,12 +367,20 @@ function navigateToPage(page,updateHistory=true){
  return false;
 }
 document.addEventListener('click',event=>{
+ const groupButton=event.target.closest('#nav [data-nav-group]');
+ if(groupButton){
+  const group=groupButton.closest('.nav-group'),willOpen=!group.classList.contains('open');
+  document.querySelectorAll('#nav .nav-group.open').forEach(item=>{item.classList.remove('open');item.querySelector('[data-nav-group]')?.setAttribute('aria-expanded','false')});
+  if(willOpen){group.classList.add('open');groupButton.setAttribute('aria-expanded','true')}
+  return;
+ }
  const link=event.target.closest('#nav a[data-page], a[href^="#"]');
  if(!link)return;
  const page=link.dataset.page||link.getAttribute('href').slice(1);
  if(!findKynexPage(page))return;
  event.preventDefault();
  navigateToPage(page);
+ document.querySelectorAll('#nav .nav-group.open').forEach(item=>{item.classList.remove('open');item.querySelector('[data-nav-group]')?.setAttribute('aria-expanded','false')});
 });
 window.addEventListener('popstate',()=>navigateToPage((location.hash||'#dashboard').slice(1),false));
 window.addEventListener('hashchange',()=>navigateToPage((location.hash||'#dashboard').slice(1),false));
