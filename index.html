@@ -210,7 +210,7 @@ function save(){for(const [k,v] of Object.entries(keys))localStorage.setItem(v,J
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2400)}
 const titles={dashboard:'Visão geral',transactions:'Transações',revenues:'Receitas',bills:'Contas a pagar'};
 function activatePage(pageId,button){const ids=['dashboard','transactions','revenues','bills'];ids.forEach(id=>{const el=document.getElementById(id);if(el){el.classList.remove('active');el.hidden=true;el.style.display='none';}});const target=document.getElementById(pageId);if(!target)return false;target.hidden=false;target.classList.add('active');target.style.display='block';document.querySelectorAll('#nav button[data-page]').forEach(b=>{const on=b.dataset.page===pageId;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false');});if(typeof render==='function')render();return false;}
-function goPage(page){location.hash='#'+page;}
+function goPage(page){navigateToPage(page);}
 const expenseCategories=['Alimentação','Mercado','Moradia','Água','Energia elétrica','Internet e telefone','Transporte','Combustível','Saúde','Farmácia','Educação','Lazer','Compras pessoais','Assinaturas','Pets','Impostos e taxas','Outros'];
 const revenueCategories=['Salário','Renda extra','Freelance / serviços','Vendas','Reembolso','Rendimentos','Presente','Outros'];
 const billCategories=['Fatura de cartão','Conta bancária','Água','Energia elétrica','Internet e telefone','Aluguel / condomínio','Financiamento / empréstimo','Plano de saúde','Impostos e taxas','Assinaturas','Outros'];
@@ -304,7 +304,10 @@ const originalActivate=activatePage;
 activatePage=function(id,button){const ids=['dashboard','transactions','revenues','bills','receivables','loans','settings'];ids.forEach(x=>{const el=document.getElementById(x);if(el){el.classList.remove('active');el.hidden=true;el.style.display='none'}});const target=document.getElementById(id);if(!target)return false;target.hidden=false;target.classList.add('active');target.style.display='block';if(typeof render==='function')render();return false};
 
 function syncNavigationState(){const page=(location.hash||'#dashboard').slice(1);document.querySelectorAll('#nav a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
-window.addEventListener('hashchange',syncNavigationState);
+function navigateToPage(page,updateHistory=true){const target=document.getElementById(page);if(!target)return false;const nextHash='#'+page;if(updateHistory&&location.hash!==nextHash)history.pushState({page},'',nextHash);activatePage(page);syncNavigationState();return false;}
+document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link)return;const page=link.getAttribute('href').slice(1);if(!document.getElementById(page))return;event.preventDefault();navigateToPage(page);});
+window.addEventListener('popstate',()=>navigateToPage((location.hash||'#dashboard').slice(1),false));
+window.addEventListener('hashchange',()=>navigateToPage((location.hash||'#dashboard').slice(1),false));
 document.addEventListener('DOMContentLoaded',syncNavigationState);
 syncNavigationState();
 function localToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
