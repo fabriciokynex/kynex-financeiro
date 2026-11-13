@@ -1,27 +1,29 @@
-# Kynex — Gestão Financeira
+# KYNEX — Gestão Financeira
 
-Primeira versão do painel web responsivo do Kynex.
+Aplicação web responsiva de gestão financeira pessoal, em desenvolvimento.
 
-## Executar
-Abra `index.html` em um navegador ou publique o repositório com GitHub Pages.
+## Publicação
+- Frontend estático: Render
+- Repositório: fabriciokynex/kynex-financeiro
+- Branch de desenvolvimento: feature/shared-workspaces
+- Banco e autenticação: Supabase
 
-## Funcionalidades desta versão
-- Navegação entre visão geral, transações, contas, cartões, contas a pagar, orçamentos, metas, investimentos, relatórios e configurações.
-- Cadastro e exclusão de registros nas seções disponíveis.
-- Indicadores de receitas, despesas e saldo calculados pelas transações.
-- Exportação de transações CSV.
-- Backup e restauração em JSON.
-- Layout adaptável para celular e computador.
-- Persistência local usando localStorage.
+## Módulos presentes na interface
+Visão geral, transações, receitas, contas, cartões, contas a pagar, valores a receber, empréstimos, orçamentos, metas, investimentos, relatórios e configurações.
 
-## Limitações importantes
-- Os dados ficam no navegador e não sincronizam entre dispositivos.
-- Não há autenticação/login ou modo casal nesta versão.
-- Pluggy/Open Finance ainda não está conectado. A integração exige backend seguro e credenciais configuradas como variáveis de ambiente; nunca inserir Client Secret no HTML.
-- Cartões, contas a pagar, orçamentos e investimentos ainda usam cadastro manual; não há importação bancária.
+## Persistência e segurança
+- Dados locais ficam no navegador.
+- Após autenticação, os módulos atualmente mapeados sincronizam com tabelas do Supabase.
+- O banco utiliza Row Level Security (RLS) com políticas por proprietário.
+- A primeira entrada de uma conta pode importar dados locais antigos para o espaço dessa conta, mantendo uma cópia automática no navegador.
+- Nunca incluir chaves secretas ou service_role no frontend.
 
-## Próximas etapas
-1. Separar frontend e backend.
-2. Configurar autenticação e banco de dados remoto.
-3. Implementar endpoints server-side para Pluggy Connect.
-4. Testar operações, validações e segurança antes de uso com dados reais.
+## Limitações ainda abertas
+- Faturas detalhadas de cartão (card_invoices) ainda não possuem fluxo completo de cadastro e sincronização no frontend.
+- O modo compartilhado e os convites dependem de migrações e testes de segurança; não considerar disponível até concluir essa etapa.
+- Open Finance não está conectado.
+- Notificações push, importação bancária automática e integrações externas ainda não estão disponíveis.
+- A interface precisa de testes funcionais em Safari/iOS e navegadores desktop antes de uso com dados financeiros reais.
+
+## Desenvolvimento
+Abra `index.html` em um servidor HTTP local ou publique pelo Render. Não abra como arquivo local (`file://`) para testar autenticação e callbacks.
