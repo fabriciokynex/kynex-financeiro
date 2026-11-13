@@ -204,6 +204,9 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 .card-limit-kpi{border-color:rgba(49,220,168,.34);background:radial-gradient(ellipse at 10% 0%,rgba(25,183,135,.18),transparent 70%),linear-gradient(145deg,rgba(13,38,33,.98),rgba(7,22,21,.98))}
 .card-limit-kpi .value{color:#75F0C7}
 .card-limit-kpi small strong{color:#BFFFE8;font-weight:800}
+
+.credit-kpi{cursor:pointer;transition:transform .18s ease,border-color .18s ease}
+.credit-kpi:hover{transform:translateY(-2px);border-color:rgba(49,220,168,.42)}
 </style></head>
 <body>
 <div id="entryGate" class="entry-gate"></div>
@@ -236,6 +239,8 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 <div class="card metric-card"><div class="metric-top"><span class="muted">Despesas do mês</span><span class="metric-icon red">↘</span></div><div class="value" id="expenses">R$ 0,00</div><small class="muted">Saídas registradas</small></div>
 <div class="card metric-card"><div class="metric-top"><span class="muted">Resultado do mês</span><span class="metric-icon blue">◈</span></div><div class="value" id="balance">R$ 0,00</div><small class="muted">Receitas menos despesas</small></div>
 <div class="card metric-card"><div class="metric-top"><span class="muted">Taxa de economia</span><span class="metric-icon violet">％</span></div><div class="value" id="savingRate">0%</div><small class="muted">Do total de receitas</small></div><a class="card metric-card receivable-kpi" href="#receivables"><div class="metric-top"><span class="muted">Valores a receber</span><span class="metric-icon green">↗</span></div><div class="value" id="openReceivables">R$ 0,00</div><small class="muted">Saldo pendente de terceiros · Ver detalhes →</small></a>
+<a class="card metric-card credit-kpi" href="#financing"><div class="metric-top"><span class="muted">Financiamentos</span><span class="metric-icon blue">⌂</span></div><div class="value" id="dashboardFinancingDebt">R$ 0,00</div><small class="muted"><span id="dashboardFinancingPending">0 parcelas pendentes</span> · Ver detalhes →</small></a>
+<a class="card metric-card credit-kpi" href="#loans"><div class="metric-top"><span class="muted">Empréstimos</span><span class="metric-icon violet">↗</span></div><div class="value" id="dashboardLoansDebt">R$ 0,00</div><small class="muted"><span id="dashboardLoansPending">0 parcelas pendentes</span> · Ver detalhes →</small></a>
 </div>
 <div class="grid dash-main-grid">
 <div class="panel dash-panel"><div class="panel-heading"><div><h3>Fluxo financeiro</h3><p class="muted">Entradas e saídas dos últimos 6 meses</p></div><span class="legend"><i class="dot green-bg"></i> Receitas <i class="dot red-bg"></i> Despesas</span></div><div id="cashflowChart" class="cashflow-chart"><div class="empty">Cadastre transações para visualizar seu fluxo.</div></div></div>
@@ -245,8 +250,6 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 <div class="panel dash-panel"><div class="panel-heading"><div><h3>Movimentações recentes</h3><p class="muted">Últimos registros lançados</p></div><a class="text-action" href="#transactions">Ver todas →</a></div><div id="recent" class="recent-list"><div class="empty">Nenhuma transação cadastrada.</div></div></div>
 <div class="panel dash-panel"><div class="panel-heading"><div><h3>Próximos vencimentos</h3><p class="muted">Contas a pagar cadastradas</p></div><a class="text-action" href="#bills">Ver contas →</a></div><div id="upcomingBills" class="upcoming-list"><div class="empty">Nenhuma conta cadastrada.</div></div></div>
 </div>
-<div class="panel dash-panel loans-dashboard"><div class="loan-dash-head"><div class="loan-dash-title"><span class="loan-dash-icon">↗</span><div><span class="loan-eyebrow">CONTROLE DE CRÉDITO</span><h3>Empréstimos</h3><p class="muted">Seus contratos, parcelas e compromissos futuros em um só lugar.</p></div></div><a class="loan-view-link" href="#loans">Ver empréstimos <span>→</span></a></div><div id="loansDashboard" class="loans-overview-cards"><div class="loan-metric loan-metric-main"><div class="loan-metric-top"><span class="loan-metric-icon">▤</span><span class="loan-metric-label">Saldo devedor</span></div><div class="value">R$ 0,00</div><div class="loan-metric-foot">Total restante dos contratos</div></div><div class="loan-metric"><div class="loan-metric-top"><span class="loan-metric-icon">◷</span><span class="loan-metric-label">Parcelas pendentes</span></div><div class="value">0</div><div class="loan-metric-foot">Parcelas ainda não quitadas</div></div><div class="loan-metric"><div class="loan-metric-top"><span class="loan-metric-icon">▣</span><span class="loan-metric-label">Próximo vencimento</span></div><div class="value">—</div><div class="loan-metric-foot">Nenhuma parcela pendente</div></div></div></div>
-<div class="panel dash-panel loans-dashboard financing-dashboard"><div class="loan-dash-head"><div class="loan-dash-title"><span class="loan-dash-icon">⌂</span><div><span class="loan-eyebrow">PATRIMÔNIO E CRÉDITO</span><h3>Financiamentos</h3><p class="muted">Acompanhe saldo devedor, parcelas e próximos vencimentos.</p></div></div><a class="loan-view-link" href="#financing">Ver financiamentos <span>→</span></a></div><div id="financingDashboard" class="loans-overview-cards"><div class="loan-metric loan-metric-main"><div class="loan-metric-label">Saldo devedor</div><div class="value">R$ 0,00</div></div><div class="loan-metric"><div class="loan-metric-label">Parcelas pendentes</div><div class="value">0</div></div><div class="loan-metric"><div class="loan-metric-label">Próximo vencimento</div><div class="value">—</div></div></div></div>
 </section>
 <section class="page" id="purchases">
 <div class="row"><div><h2>Compras</h2><div class="muted">Registre compras realizadas no cartão, Pix ou dinheiro e acompanhe o impacto no seu orçamento.</div></div><button class="btn primary" type="button" onclick="showPurchaseForm()">+ Nova compra</button></div>
@@ -453,7 +456,7 @@ function render(){
  const allIncome=db.transactions.filter(x=>x.type==='Receita').reduce((a,x)=>a+Number(x.amount||0),0),allExpenses=db.transactions.filter(x=>x.type==='Despesa').reduce((a,x)=>a+Number(x.amount||0),0);
  document.getElementById('reportContent').innerHTML='<p>Receitas registradas: <b>'+money(allIncome)+'</b></p><p>Despesas registradas: <b>'+money(allExpenses)+'</b></p><p>Resultado acumulado: <b>'+money(allIncome-allExpenses)+'</b></p><p>Transações registradas: <b>'+db.transactions.length+'</b></p>';
  renderPurchases();
- renderFinancing();
+ renderFinancing();renderCreditSummaryCards();
  const cardLimits=cardLimitData();const availableEl=document.getElementById('dashboardAvailableLimit'),totalEl=document.getElementById('dashboardTotalLimit');if(availableEl)availableEl.textContent=money(cardLimits.available);if(totalEl)totalEl.textContent=money(cardLimits.total);
 }
 function exportCSV(){const a=[['Descrição','Tipo','Categoria','Data','Valor'],...db.transactions.map(x=>[x.description,x.type,x.category,x.date,x.amount])];const csv=a.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'kynex-transacoes.csv')}
@@ -611,6 +614,10 @@ function createFinancing(e){
  document.getElementById('financingForm').innerHTML='';save();goPage('financing');toast('Financiamento cadastrado.');
 }
 function settleFinancingInstallment(id,instId){const item=(db.loans||[]).find(x=>x.id===id&&x.kind==='financing'),inst=item?.installments.find(x=>x.id===instId);if(!inst||inst.paid)return;if(!confirm('Marcar esta parcela do financiamento como paga?'))return;inst.paid=true;inst.paidAt=localToday();save();toast('Parcela do financiamento atualizada.');}
+function renderCreditSummaryCards(){
+ const groups=[{kind:'financing',debt:'dashboardFinancingDebt',pending:'dashboardFinancingPending'},{kind:'loan',debt:'dashboardLoansDebt',pending:'dashboardLoansPending'}];
+ groups.forEach(g=>{const list=(db.loans||[]).filter(x=>g.kind==='financing'?x.kind==='financing':x.kind!=='financing'),pending=list.flatMap(x=>(x.installments||[]).filter(i=>!i.paid)),debt=pending.reduce((sum,i)=>sum+Number(i.amount||0),0),v=document.getElementById(g.debt),p=document.getElementById(g.pending);if(v)v.textContent=money(debt);if(p)p.textContent=pending.length+' parcelas pendentes';});
+}
 function renderFinancing(){
  const items=(db.loans||[]).filter(x=>x.kind==='financing'),remaining=x=>x.installments.filter(i=>!i.paid).reduce((sum,i)=>sum+Number(i.amount||0),0),pending=items.flatMap(x=>x.installments.filter(i=>!i.paid).map(i=>({item:x,inst:i}))).sort((a,b)=>a.inst.due.localeCompare(b.inst.due)),debt=items.reduce((sum,x)=>sum+remaining(x),0),next=pending[0];
  const summary=document.getElementById('financingSummary');if(summary)summary.innerHTML='<div class="card"><div class="muted">Saldo devedor</div><div class="value">'+money(debt)+'</div></div><div class="card"><div class="muted">Parcelas pendentes</div><div class="value">'+pending.length+'</div></div><div class="card"><div class="muted">Contratos ativos</div><div class="value">'+items.length+'</div></div>';
