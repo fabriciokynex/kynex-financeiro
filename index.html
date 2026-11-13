@@ -313,10 +313,9 @@ try{db.receivables=JSON.parse(localStorage.getItem(keys.receivables)||'[]')}catc
 
 
 activatePage=function(id,button){
- const pages=[...document.querySelectorAll('main .page')];
  const target=document.getElementById(id);
  if(!target||!target.classList.contains('page'))return false;
- pages.forEach(page=>{
+ document.querySelectorAll('main .page').forEach(page=>{
   const active=page===target;
   page.classList.toggle('active',active);
   page.hidden=!active;
@@ -327,7 +326,6 @@ activatePage=function(id,button){
   link.classList.toggle('active',active);
   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  });
- if(typeof render==='function')render();
  return false;
 };
  
