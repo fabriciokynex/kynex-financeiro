@@ -174,19 +174,23 @@ const supabaseClient=window.supabase?.createClient ? window.supabase.createClien
  window.setWorkspaceForUser=function(user){
  const original={transactions:'kynex_transactions',accounts:'kynex_accounts',cards:'kynex_cards',bills:'kynex_bills',budgets:'kynex_budgets',goals:'kynex_goals',investments:'kynex_investments',loans:'kynex_loans'};
  const scopedData={};
+ const legacyMigrationDone=localStorage.getItem('kynex_legacy_migrated_to_user')==='1';
+ let migratedLegacy=false;
  for(const [k,legacyKey] of Object.entries(original)){
   const scoped='kynex_user_'+user.id+'_'+k;
   let saved=[];try{saved=JSON.parse(localStorage.getItem(scoped)||'[]')}catch{}
   let legacy=[];try{legacy=JSON.parse(localStorage.getItem(legacyKey)||'[]')}catch{}
   if(!Array.isArray(saved))saved=[];
-  if(!saved.length&&Array.isArray(legacy)&&legacy.length){
+  if(!legacyMigrationDone&&!saved.length&&Array.isArray(legacy)&&legacy.length){
    snapshotLocalData();
    saved=legacy;
+   migratedLegacy=true;
    localStorage.setItem(scoped,JSON.stringify(saved));
   }
   keys[k]=scoped;db[k]=saved;scopedData[k]=saved;
  }
- localStorage.setItem('kynex_migration_'+user.id,JSON.stringify({version:1,migratedAt:new Date().toISOString(),counts:Object.fromEntries(Object.entries(scopedData).map(([k,v])=>[k,v.length]))}));
+ if(migratedLegacy)localStorage.setItem('kynex_legacy_migrated_to_user','1');
+ localStorage.setItem('kynex_migration_'+user.id,JSON.stringify({version:1,migratedAt:new Date().toISOString(),legacyImported:migratedLegacy,counts:Object.fromEntries(Object.entries(scopedData).map(([k,v])=>[k,v.length]))}));
 };
  const status=m=>{const el=document.getElementById('entryStatus');if(el)el.textContent=m;};
  const profile=async user=>{const meta=user.user_metadata||{};const {error}=await supabaseClient.from('profiles').upsert({id:user.id,full_name:meta.full_name||'',email:user.email,phone:meta.phone||''},{onConflict:'id'});if(error)throw error;};
@@ -262,7 +266,7 @@ function toRemote(t,x){
  if(t==='cards')Object.assign(b,{name:x.name,institution:x.institution||null,credit_limit:Number(x.limit||x.credit_limit||0),closing_day:x.closing?Number(x.closing):x.closing_day?Number(x.closing_day):null,due_day:x.dueDay?Number(x.dueDay):x.due_day?Number(x.due_day):null});
  if(t==='bills')Object.assign(b,{description:x.description,due_date:x.due||x.due_date,amount:Number(x.amount||0),status:x.status==='paid'?'paid':'pending',category:x.category||x.kind||null,institution:x.institution||null,paid_at:x.paidAt||x.paid_at||null});
  if(t==='receivables'||t==='loans')b.payload=x;
- if(t==='budgets')Object.assign(b,{category:x.category,monthly_limit:Number(x.limit||x.monthly_limit||0),reference_month:x.month||x.referenceMonth||x.reference_month||undefined});
+ if(t==='budgets'){const ref=x.month||x.referenceMonth||x.reference_month;Object.assign(b,{category:x.category,monthly_limit:Number(x.limit||x.monthly_limit||0),reference_month:ref?(String(ref).length===7?String(ref)+'-01':ref):undefined});}
  if(t==='goals')Object.assign(b,{name:x.name,target_amount:Number(x.target||x.target_amount||0),current_amount:Number(x.saved||x.current_amount||0),target_date:x.targetDate||x.target_date||null});
  if(t==='investments')Object.assign(b,{name:x.name,institution:x.institution||null,investment_type:x.type||x.investment_type||null,invested_amount:Number(x.investedAmount||x.invested_amount||x.amount||0),current_amount:Number(x.currentAmount||x.current_amount||x.amount||0)});
  for(const k of Object.keys(b))if(b[k]===undefined)delete b[k];
