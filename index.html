@@ -244,7 +244,8 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 <script>
 const SUPABASE_URL="https://obpvcokcjblydltjxxag.supabase.co";
 const SUPABASE_KEY="sb_publishable_7oT8gPyxUwfvktvwNpvetQ_63AC3wog";
-const supabaseClient=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
+// Segurança: não manter sessão autenticada entre aberturas/recargas do navegador.
+const supabaseClient=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 
 /* KYNEX AUTH v5 — single-screen app with internal view switching */
 (function(){
