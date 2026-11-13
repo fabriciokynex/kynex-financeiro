@@ -202,12 +202,12 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navegação principal">
 <a data-page="dashboard" href="#dashboard"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Início</span></a>
 <a data-page="purchases" href="#purchases"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></span><span>Compras</span></a>
-<a data-page="purchases" href="#purchases"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/></svg></span><span>Compras</span></a>
+<a data-page="accounts" href="#accounts"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/></svg></span><span>Contas</span></a>
 <button type="button" id="mobileMoreButton" aria-expanded="false"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Menu</span></button>
 </nav>
 <main class="main"><div class="content">
 <section class="page active" id="dashboard">
-<div class="dash-head"><div><div class="eyebrow">CENTRAL FINANCEIRA</div><h2>Visão geral</h2><p class="muted">Acompanhe sua vida financeira em um só lugar.</p></div></div>
+<div class="dash-head"><div><div class="eyebrow">CENTRAL FINANCEIRA</div><h2>Visão geral</h2><p class="muted">Acompanhe sua vida financeira em um só lugar.</p></div><button class="btn" type="button" id="refreshDashboardBtn" onclick="refreshDashboard()">↻ Atualizar</button></div>
 <div class="dash-period"><span class="muted">Resumo do mês</span><strong id="dashMonth"></strong></div>
 <div class="grid kpis dash-kpis">
 <div class="card metric-card"><div class="metric-top"><span class="muted">Receitas do mês</span><span class="metric-icon green">↗</span></div><div class="value" id="income">R$ 0,00</div><small class="muted">Entradas registradas</small></div>
@@ -308,6 +308,8 @@ function toast(t){const e=document.getElementById('toast');e.textContent=t;e.sty
 const titles={dashboard:'Visão geral',transactions:'Transações',revenues:'Receitas',bills:'Contas a pagar'};
 function activatePage(pageId,button){const ids=['dashboard','transactions','revenues','bills'];ids.forEach(id=>{const el=document.getElementById(id);if(el){el.classList.remove('active');el.hidden=true;el.style.display='none';}});const target=document.getElementById(pageId);if(!target)return false;target.hidden=false;target.classList.add('active');target.style.display='block';document.querySelectorAll('#nav button[data-page]').forEach(b=>{const on=b.dataset.page===pageId;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false');});if(typeof render==='function')render();return false;}
 function goPage(page){navigateToPage(page);}
+async function refreshDashboard(){const b=document.getElementById('refreshDashboardBtn');if(b){b.disabled=true;b.textContent='Atualizando...';}try{if(currentUser){await loadCloud();await syncAll();}else{render();toast('Visão geral atualizada com os dados deste dispositivo.');return;}render();toast('Visão geral atualizada e sincronizada.');}catch(e){render();toast('Atualização parcial: '+(e.message||'verifique sua conexão.'));}finally{if(b){b.disabled=false;b.textContent='↻ Atualizar';}}}
+
 const expenseCategories=['Alimentação','Mercado','Moradia','Água','Energia elétrica','Internet e telefone','Transporte','Combustível','Saúde','Farmácia','Educação','Lazer','Compras pessoais','Assinaturas','Pets','Impostos e taxas','Outros'];
 const revenueCategories=['Salário','Renda extra','Freelance / serviços','Vendas','Reembolso','Rendimentos','Presente','Outros'];
 const billCategories=['Fatura de cartão','Conta bancária','Água','Energia elétrica','Internet e telefone','Aluguel / condomínio','Financiamento / empréstimo','Plano de saúde','Impostos e taxas','Assinaturas','Outros'];
