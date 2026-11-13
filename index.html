@@ -181,6 +181,27 @@ const supabaseClient=window.supabase?.createClient ? window.supabase.createClien
  if(supabaseClient)supabaseClient.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY'){showEntryGate();showAuthView('newPassword');}});
 })();
 
+function setWorkspaceForUser(user){
+ if(!user||!user.id)throw new Error('Não foi possível identificar o usuário para abrir o espaço financeiro.');
+ const workspacePrefix='kynex_user_'+user.id+'_';
+ const migrationKey='kynex_workspace_migrated_'+user.id;
+ const previousKeys={...keys};
+ if(!localStorage.getItem(migrationKey)){
+  for(const [module,oldKey] of Object.entries(previousKeys)){
+   const scopedKey=workspacePrefix+module;
+   if(localStorage.getItem(scopedKey)===null){
+    const oldValue=localStorage.getItem(oldKey);
+    if(oldValue!==null)localStorage.setItem(scopedKey,oldValue);
+   }
+  }
+  localStorage.setItem(migrationKey,'1');
+ }
+ for(const module of Object.keys(previousKeys)){
+  keys[module]=workspacePrefix+module;
+  try{db[module]=JSON.parse(localStorage.getItem(keys[module])||'[]');}
+  catch{db[module]=[];}
+ }
+}
 let currentUser=null;
 const keys={transactions:'kynex_transactions',accounts:'kynex_accounts',cards:'kynex_cards',bills:'kynex_bills',budgets:'kynex_budgets',goals:'kynex_goals',investments:'kynex_investments',loans:'kynex_loans'};
 let db={};for(const [k,v] of Object.entries(keys)){try{db[k]=JSON.parse(localStorage.getItem(v)||'[]')}catch{db[k]=[]}}
