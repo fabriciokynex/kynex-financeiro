@@ -183,6 +183,23 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 #nav .nav-group.open .nav-group-toggle span:before{transform:rotate(225deg);margin-top:4px}
 
 @media(min-width:701px){#mobileMovementsGroup{display:none!important}}
+
+/* Dashboard filter layout refinement */
+.dash-filterbar{display:flex;align-items:center;gap:12px;justify-content:flex-start;padding:12px 14px;margin:0 0 14px;border:1px solid rgba(49,220,168,.18);border-radius:13px;background:linear-gradient(110deg,rgba(13,38,33,.9),rgba(7,22,21,.88))}
+.dash-filter-label{font-size:12px;font-weight:750;letter-spacing:.3px;color:#9DB8AE;white-space:nowrap}
+.dash-filter-controls{display:flex;gap:8px;align-items:center;flex:1;max-width:360px}
+.dash-filter-controls select{height:42px;min-width:0;flex:1;padding:0 12px;border-radius:9px;font-size:14px}
+.dash-period-label{margin-left:auto;font-size:12px;color:#BFFFE8;white-space:nowrap}
+@media(max-width:700px){
+ .dash-head{flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin-bottom:13px!important}
+ .dash-head>div{min-width:0}.dash-head h2{font-size:22px!important}.dash-head p{font-size:12px;line-height:1.35;max-width:240px}
+ #refreshDashboardBtn{flex:0 0 auto;padding:9px 11px;font-size:12px;white-space:nowrap}
+ .dash-filterbar{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;padding:10px 11px;margin-bottom:12px}
+ .dash-filter-label{font-size:11px;align-self:center}
+ .dash-filter-controls{max-width:none;width:100%;gap:7px}
+ .dash-filter-controls select{height:40px;width:100%;font-size:13px;padding:0 9px}
+ .dash-period-label{grid-column:1/-1;margin:0;font-size:11px;text-align:right}
+}
 </style></head>
 <body>
 <div id="entryGate" class="entry-gate"></div>
@@ -208,7 +225,7 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 <main class="main"><div class="content">
 <section class="page active" id="dashboard">
 <div class="dash-head"><div><div class="eyebrow">CENTRAL FINANCEIRA</div><h2>Visão geral</h2><p class="muted">Acompanhe sua vida financeira em um só lugar.</p></div><button class="btn" type="button" id="refreshDashboardBtn" onclick="refreshDashboard()">↻ Atualizar</button></div>
-<div class="dash-period"><span class="muted">Filtrar visão geral</span><div class="row" style="gap:8px;align-items:center"><select id="dashboardMonthFilter" aria-label="Mês" onchange="changeDashboardPeriod()" style="min-width:125px"><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select><select id="dashboardYearFilter" aria-label="Ano" onchange="changeDashboardPeriod()" style="min-width:90px"></select></div><strong id="dashMonth"></strong></div>
+<div class="dash-period dash-filterbar"><span class="dash-filter-label">Período</span><div class="dash-filter-controls"><select id="dashboardMonthFilter" aria-label="Mês" onchange="changeDashboardPeriod()"><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select><select id="dashboardYearFilter" aria-label="Ano" onchange="changeDashboardPeriod()"></select></div><strong id="dashMonth" class="dash-period-label"></strong></div>
 <div class="grid kpis dash-kpis">
 <div class="card metric-card"><div class="metric-top"><span class="muted">Receitas do mês</span><span class="metric-icon green">↗</span></div><div class="value" id="income">R$ 0,00</div><small class="muted">Entradas registradas</small></div>
 <div class="card metric-card"><div class="metric-top"><span class="muted">Despesas do mês</span><span class="metric-icon red">↘</span></div><div class="value" id="expenses">R$ 0,00</div><small class="muted">Saídas registradas</small></div>
