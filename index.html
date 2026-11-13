@@ -312,9 +312,25 @@ if(!keys.receivables)keys.receivables='kynex_receivables';
 try{db.receivables=JSON.parse(localStorage.getItem(keys.receivables)||'[]')}catch{db.receivables=[]}
 
 
-const originalActivate=activatePage;
-activatePage=function(id,button){const ids=['dashboard','transactions','revenues','bills','receivables','loans','settings'];ids.forEach(x=>{const el=document.getElementById(x);if(el){el.classList.remove('active');el.hidden=true;el.style.display='none'}});const target=document.getElementById(id);if(!target)return false;target.hidden=false;target.classList.add('active');target.style.display='block';if(typeof render==='function')render();return false};
-
+activatePage=function(id,button){
+ const pages=[...document.querySelectorAll('main .page')];
+ const target=document.getElementById(id);
+ if(!target||!target.classList.contains('page'))return false;
+ pages.forEach(page=>{
+  const active=page===target;
+  page.classList.toggle('active',active);
+  page.hidden=!active;
+  page.style.display=active?'block':'none';
+ });
+ document.querySelectorAll('#nav a[data-page]').forEach(link=>{
+  const active=link.dataset.page===id;
+  link.classList.toggle('active',active);
+  if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ });
+ if(typeof render==='function')render();
+ return false;
+};
+ 
 function syncNavigationState(){const page=(location.hash||'#dashboard').slice(1);document.querySelectorAll('#nav a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
 function navigateToPage(page,updateHistory=true){const target=document.getElementById(page);if(!target)return false;const nextHash='#'+page;if(updateHistory&&location.hash!==nextHash)history.pushState({page},'',nextHash);activatePage(page);syncNavigationState();return false;}
 document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link)return;const page=link.getAttribute('href').slice(1);if(!document.getElementById(page))return;event.preventDefault();navigateToPage(page);});
