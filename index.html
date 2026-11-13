@@ -205,8 +205,9 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 .card-limit-kpi .value{color:#75F0C7}
 .card-limit-kpi small strong{color:#BFFFE8;font-weight:800}
 
-.credit-kpi{cursor:pointer;transition:transform .18s ease,border-color .18s ease}
-.credit-kpi:hover{transform:translateY(-2px);border-color:rgba(49,220,168,.42)}
+.credit-kpi{cursor:default}
+.credit-detail-link{color:inherit;text-decoration:none;white-space:nowrap}
+.credit-detail-link:hover{color:#75F0C7;text-decoration:none}
 </style></head>
 <body>
 <div id="entryGate" class="entry-gate"></div>
@@ -239,8 +240,8 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 <div class="card metric-card"><div class="metric-top"><span class="muted">Despesas do mês</span><span class="metric-icon red">↘</span></div><div class="value" id="expenses">R$ 0,00</div><small class="muted">Saídas registradas</small></div>
 <div class="card metric-card"><div class="metric-top"><span class="muted">Resultado do mês</span><span class="metric-icon blue">◈</span></div><div class="value" id="balance">R$ 0,00</div><small class="muted">Receitas menos despesas</small></div>
 <div class="card metric-card"><div class="metric-top"><span class="muted">Taxa de economia</span><span class="metric-icon violet">％</span></div><div class="value" id="savingRate">0%</div><small class="muted">Do total de receitas</small></div><a class="card metric-card receivable-kpi" href="#receivables"><div class="metric-top"><span class="muted">Valores a receber</span><span class="metric-icon green">↗</span></div><div class="value" id="openReceivables">R$ 0,00</div><small class="muted">Saldo pendente de terceiros · Ver detalhes →</small></a>
-<a class="card metric-card credit-kpi" href="#financing"><div class="metric-top"><span class="muted">Financiamentos</span><span class="metric-icon blue">⌂</span></div><div class="value" id="dashboardFinancingDebt">R$ 0,00</div><small class="muted"><span id="dashboardFinancingPending">0 parcelas pendentes</span> · Ver detalhes →</small></a>
-<a class="card metric-card credit-kpi" href="#loans"><div class="metric-top"><span class="muted">Empréstimos</span><span class="metric-icon violet">↗</span></div><div class="value" id="dashboardLoansDebt">R$ 0,00</div><small class="muted"><span id="dashboardLoansPending">0 parcelas pendentes</span> · Ver detalhes →</small></a>
+<div class="card metric-card credit-kpi"><div class="metric-top"><span class="muted">Financiamentos</span><span class="metric-icon blue">⌂</span></div><div class="value" id="dashboardFinancingDebt">R$ 0,00</div><small class="muted"><span id="dashboardFinancingPending">0 parcelas pendentes</span> · <a class="credit-detail-link" href="#financing">Ver detalhes →</a></small></div>
+<div class="card metric-card credit-kpi"><div class="metric-top"><span class="muted">Empréstimos</span><span class="metric-icon violet">↗</span></div><div class="value" id="dashboardLoansDebt">R$ 0,00</div><small class="muted"><span id="dashboardLoansPending">0 parcelas pendentes</span> · <a class="credit-detail-link" href="#loans">Ver detalhes →</a></small></div>
 </div>
 <div class="grid dash-main-grid">
 <div class="panel dash-panel"><div class="panel-heading"><div><h3>Fluxo financeiro</h3><p class="muted">Entradas e saídas dos últimos 6 meses</p></div><span class="legend"><i class="dot green-bg"></i> Receitas <i class="dot red-bg"></i> Despesas</span></div><div id="cashflowChart" class="cashflow-chart"><div class="empty">Cadastre transações para visualizar seu fluxo.</div></div></div>
