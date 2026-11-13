@@ -160,13 +160,16 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
  .mobile-nav-icon{font-size:19px;line-height:1.1}
  .content{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
 }
+
+.mobile-only-nav{display:none!important}
+@media(max-width:700px){#desktopMovementsGroup{display:none!important}.sidebar nav .mobile-only-nav{display:flex!important}}
 </style></head>
 <body>
 <div id="entryGate" class="entry-gate"></div>
 <div class="layout">
 <aside class="sidebar"><div class="brand">KYN<span>EX</span></div><nav id="nav">
 <a class="active" data-page="dashboard" href="#dashboard">Visão geral</a>
-<div class="nav-group"><button type="button" class="nav-group-toggle" data-nav-group="movements" aria-expanded="false">Movimentações <span>⌄</span></button><div class="nav-submenu"><a data-page="transactions" href="#transactions">Transações</a><a data-page="revenues" href="#revenues">Receitas</a></div></div>
+<div class="nav-group" id="desktopMovementsGroup"><button type="button" class="nav-group-toggle" data-nav-group="movements" aria-expanded="false">Movimentações <span>⌄</span></button><div class="nav-submenu"><a data-page="transactions" href="#transactions">Transações</a><a data-page="revenues" href="#revenues">Receitas</a></div></div><a class="mobile-only-nav" data-page="revenues" href="#revenues">Receitas</a>
 <div class="nav-group"><button type="button" class="nav-group-toggle" data-nav-group="accounts" aria-expanded="false">Contas e cartões <span>⌄</span></button><div class="nav-submenu"><a data-page="accounts" href="#accounts">Contas</a><a data-page="cards" href="#cards">Cartões</a></div></div>
 <div class="nav-group"><button type="button" class="nav-group-toggle" data-nav-group="commitments" aria-expanded="false">Compromissos <span>⌄</span></button><div class="nav-submenu"><a data-page="bills" href="#bills">Contas a pagar</a><a data-page="receivables" href="#receivables">Valores a receber</a></div></div>
 <a data-page="loans" href="#loans">Empréstimos</a>
