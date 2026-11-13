@@ -208,7 +208,7 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 <main class="main"><div class="content">
 <section class="page active" id="dashboard">
 <div class="dash-head"><div><div class="eyebrow">CENTRAL FINANCEIRA</div><h2>Visão geral</h2><p class="muted">Acompanhe sua vida financeira em um só lugar.</p></div><button class="btn" type="button" id="refreshDashboardBtn" onclick="refreshDashboard()">↻ Atualizar</button></div>
-<div class="dash-period"><span class="muted">Resumo do mês</span><strong id="dashMonth"></strong></div>
+<div class="dash-period"><span class="muted">Filtrar visão geral</span><div class="row" style="gap:8px;align-items:center"><select id="dashboardMonthFilter" aria-label="Mês" onchange="changeDashboardPeriod()" style="min-width:125px"><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select><select id="dashboardYearFilter" aria-label="Ano" onchange="changeDashboardPeriod()" style="min-width:90px"></select></div><strong id="dashMonth"></strong></div>
 <div class="grid kpis dash-kpis">
 <div class="card metric-card"><div class="metric-top"><span class="muted">Receitas do mês</span><span class="metric-icon green">↗</span></div><div class="value" id="income">R$ 0,00</div><small class="muted">Entradas registradas</small></div>
 <div class="card metric-card"><div class="metric-top"><span class="muted">Despesas do mês</span><span class="metric-icon red">↘</span></div><div class="value" id="expenses">R$ 0,00</div><small class="muted">Saídas registradas</small></div>
@@ -384,15 +384,24 @@ function createPurchase(e){
  document.getElementById('purchaseForm').innerHTML='';save();renderPurchases();toast(credit?'Compra e parcelas registradas.':'Compra registrada.');
 }
 function removePurchase(group){if(!confirm('Excluir esta compra e todas as suas parcelas?'))return;db.transactions=db.transactions.filter(t=>(t.purchaseGroupId||t.id)!==group);save();renderPurchases();toast('Compra excluída.')}
+let dashboardPeriodInitialized=false;
+function changeDashboardPeriod(){render();}
 function render(){
- const now=new Date(),monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),monthLabel=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const now=new Date(),monthSelect=document.getElementById('dashboardMonthFilter'),yearSelect=document.getElementById('dashboardYearFilter');
+ const years=new Set([now.getFullYear(),...db.transactions.map(t=>Number((t.date||'').slice(0,4))).filter(y=>y>=2000&&y<=2100)]);
+ const previousYear=yearSelect?.value;
+ if(yearSelect){yearSelect.innerHTML=[...years].sort((a,b)=>b-a).map(y=>'<option value="'+y+'">'+y+'</option>').join('');if(previousYear&&years.has(Number(previousYear)))yearSelect.value=previousYear;else yearSelect.value=String(now.getFullYear());}
+ if(monthSelect&&!dashboardPeriodInitialized)monthSelect.value=String(now.getMonth()+1);
+ dashboardPeriodInitialized=true;
+ const selectedYear=Number(yearSelect?.value||now.getFullYear()),selectedMonth=Number(monthSelect?.value||now.getMonth()+1);
+ const periodDate=new Date(selectedYear,selectedMonth-1,1),monthKey=selectedYear+'-'+String(selectedMonth).padStart(2,'0'),monthLabel=periodDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
  const monthTx=db.transactions.filter(x=>(x.date||'').slice(0,7)===monthKey);
  const income=monthTx.filter(x=>x.type==='Receita').reduce((a,x)=>a+Number(x.amount||0),0);
  const expenses=monthTx.filter(x=>x.type==='Despesa').reduce((a,x)=>a+Number(x.amount||0),0);
  const result=income-expenses,rate=income>0?Math.round(result/income*100):0;
  document.getElementById('income').textContent=money(income);document.getElementById('expenses').textContent=money(expenses);document.getElementById('balance').textContent=money(result);
  document.getElementById('savingRate').textContent=rate+'%';document.getElementById('dashMonth').textContent=monthLabel.charAt(0).toUpperCase()+monthLabel.slice(1);
- const months=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return {key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}}); 
+ const months=Array.from({length:6},(_,i)=>{const d=new Date(selectedYear,selectedMonth-6+i,1);return {key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')+'/'+String(d.getFullYear()).slice(-2)}}); 
  const sums=months.map(m=>({ ...m,inc:0,exp:0 }));db.transactions.forEach(t=>{const s=sums.find(x=>x.key===(t.date||'').slice(0,7));if(s){if(t.type==='Receita')s.inc+=Number(t.amount||0);else s.exp+=Number(t.amount||0)}});
  const max=Math.max(1,...sums.flatMap(x=>[x.inc,x.exp]));
  document.getElementById('cashflowChart').innerHTML=sums.some(x=>x.inc||x.exp)?sums.map(x=>'<div class="month-column"><div class="bar-pair"><div class="bar income" title="Receitas: '+money(x.inc)+'" style="height:'+Math.max(x.inc?3:0,x.inc/max*100)+'%"></div><div class="bar expense" title="Despesas: '+money(x.exp)+'" style="height:'+Math.max(x.exp?3:0,x.exp/max*100)+'%"></div></div><span class="month-label">'+esc(x.label)+'</span></div>').join(''):'<div class="dash-empty">Cadastre receitas e despesas para visualizar a evolução.</div>';
