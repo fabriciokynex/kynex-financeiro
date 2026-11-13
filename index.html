@@ -59,10 +59,11 @@ body:has(#transactions:target) #nav a[href="#dashboard"],body:has(#revenues:targ
 @media(max-width:380px){#nav a{font-size:10px;padding:10px 3px;}}
 #nav a[href="#receivables"]:hover{color:var(--text);background:#15243a}
 body:has(#receivables:target) #nav a[href="#receivables"]{background:#1b2b43;border-color:#30445f;color:#f2f7ff;box-shadow:inset 0 1px 0 #ffffff0a}
+body:has(#receivables:target) #nav a[href="#receivables"]{background:#1b2b43;border-color:#30445f;color:#f2f7ff;box-shadow:inset 0 1px 0 #ffffff0a}
 </style></head>
 <body><div class="layout">
 <aside class="sidebar"><div class="brand">kyn<span>ex</span></div><nav id="nav">
-<a class="active" data-page="dashboard" href="#dashboard">Visão geral</a><a data-page="transactions" href="#transactions">Transações</a><a data-page="revenues" href="#revenues">Receitas</a><a data-page="bills" href="#bills">Contas a pagar</a>
+<a class="active" data-page="dashboard" href="#dashboard">Visão geral</a><a data-page="transactions" href="#transactions">Transações</a><a data-page="revenues" href="#revenues">Receitas</a><a data-page="bills" href="#bills">Contas a pagar</a><a data-page="receivables" href="#receivables">A receber</a>
 </nav></aside>
 <main class="main"><div class="content">
 <section class="page active" id="dashboard">
@@ -93,7 +94,12 @@ body:has(#receivables:target) #nav a[href="#receivables"]{background:#1b2b43;bor
 <section class="page" id="investments"><div class="row"><div><h2>Investimentos</h2><div class="muted">Registre sua carteira manualmente.</div></div><button class="btn primary" onclick="showForm('investments')">+ Investimento</button></div><div id="investmentForm"></div><div class="panel tablewrap"><table><thead><tr><th>Ativo</th><th>Instituição</th><th>Valor aplicado</th><th>Ação</th></tr></thead><tbody id="investmentRows"></tbody></table></div></section>
 <section class="page" id="reports"><h2>Relatórios</h2><p class="muted">Resumo calculado a partir das transações cadastradas.</p><div class="panel" id="reportContent"></div><div class="row" style="margin-top:14px"><button class="btn" onclick="exportCSV()">Exportar transações CSV</button><button class="btn" onclick="backup()">Baixar backup JSON</button><label class="btn">Restaurar backup<input type="file" accept="application/json" onchange="restore(event)" hidden></label></div></section>
 <section class="page" id="settings"><h2>Configurações</h2><div class="notice">Entre na sua conta para sincronizar os registros com o Supabase. A chave pública do projeto pode ser usada no navegador; o acesso aos dados é controlado pelas políticas RLS.</div><div class="panel"><h3>Conta Kynex</h3><p class="muted" id="authStatus">Você ainda não está conectado.</p><form class="form" id="authForm"><label>E-mail<input name="email" type="email" required autocomplete="email"></label><label>Senha<input name="password" type="password" required minlength="6" autocomplete="current-password"></label><div class="full row"><button class="btn primary" type="button" onclick="authAction('signin')">Entrar</button><button class="btn" type="button" onclick="authAction('signup')">Criar conta</button><button class="btn" type="button" onclick="authAction('signout')">Sair</button></div></form><p class="muted">Ao entrar, os registros locais serão enviados para sua conta; os registros da nuvem serão carregados quando não houver dados locais.</p></div><div class="panel" style="margin-top:14px"><h3>Dados locais</h3><button class="btn danger" onclick="clearData()">Apagar todos os dados locais</button></div><div class="notice" style="margin-top:14px">Pluggy/Open Finance ainda precisa de backend para gerar Connect Tokens. Nunca coloque Client Secret no HTML.</div></section>
-</div></main></div><div id="toast"></div>
+
+<section class="page" id="receivables">
+ <div class="row"><div><h2>Valores a receber</h2><div class="muted">Compras e parcelas que outras pessoas vão pagar.</div></div><button class="btn primary" onclick="showReceivableForm()">+ Novo valor a receber</button></div>
+ <div id="receivableForm"></div><div id="receivableSummary" class="grid kpis" style="margin-bottom:14px"></div>
+ <div class="panel tablewrap"><table><thead><tr><th>Pessoa</th><th>Descrição</th><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Recebido</th><th>Em aberto</th></tr></thead><tbody id="receivableRows"></tbody></table></div>
+</section></div></main></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://obpvcokcjblydltjxxag.supabase.co";
@@ -166,13 +172,8 @@ supabaseClient.auth.getSession().then(async({data,error})=>{if(error)return;if(d
 /* Valores a receber: controle local integrado ao lançamento de receitas */
 keys.receivables='kynex_receivables';
 try{db.receivables=JSON.parse(localStorage.getItem(keys.receivables)||'[]')}catch{db.receivables=[]}
-document.querySelector('#nav').insertAdjacentHTML('beforeend','<a data-page="receivables" href="#receivables">A receber</a>');
-document.querySelector('.content').insertAdjacentHTML('beforeend',`
-<section class="page" id="receivables">
- <div class="row"><div><h2>Valores a receber</h2><div class="muted">Compras e parcelas que outras pessoas vão pagar.</div></div><button class="btn primary" onclick="showReceivableForm()">+ Novo valor a receber</button></div>
- <div id="receivableForm"></div><div id="receivableSummary" class="grid kpis" style="margin-bottom:14px"></div>
- <div class="panel tablewrap"><table><thead><tr><th>Pessoa</th><th>Descrição</th><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Recebido</th><th>Em aberto</th></tr></thead><tbody id="receivableRows"></tbody></table></div>
-</section>`);
+
+
 const originalActivate=activatePage;
 activatePage=function(id,button){const ids=['dashboard','transactions','revenues','bills','receivables'];ids.forEach(x=>{const el=document.getElementById(x);if(el){el.classList.remove('active');el.hidden=true;el.style.display='none'}});const target=document.getElementById(id);if(!target)return false;target.hidden=false;target.classList.add('active');target.style.display='block';if(typeof render==='function')render();return false};
 function localToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
