@@ -12,10 +12,10 @@
 @media(max-width:700px){
   body{font-size:14px}
   .layout{display:block;min-height:100dvh}
-  .sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(10,17,30,.96);border-right:0;border-top:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .sidebar{position:fixed;z-index:1000;isolation:isolate;left:0;right:0;bottom:0;top:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(10,17,30,.98);border-right:0;border-top:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);pointer-events:auto}
   .brand{display:none}
-  .sidebar nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;width:100%;overflow:visible;padding:0 2px}
-  .sidebar nav button{flex:1 1 70px;width:auto;min-width:0;max-width:150px;margin:0;padding:9px 8px;border-radius:10px;text-align:center;font-size:11px;line-height:1.2;white-space:nowrap}
+  .sidebar nav{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;width:100%;overflow-x:auto;overflow-y:hidden;padding:0 2px;pointer-events:auto;touch-action:pan-x}
+  .sidebar nav button{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex:0 1 auto;width:auto;min-width:0;max-width:none;margin:0;padding:10px 12px;border-radius:10px;text-align:center;font-size:12px;line-height:1.2;white-space:nowrap}
   .main{width:100%;min-width:0}
   .top{position:sticky;top:0;z-index:20;padding:14px 16px;background:rgba(13,23,39,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
   .top h1{font-size:18px}
@@ -36,8 +36,8 @@
   #toast{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));text-align:center}
 }
 @media(max-width:380px){
-  .sidebar nav{gap:4px}
-  .sidebar nav button{flex-basis:64px;padding:8px 5px;font-size:10px}
+  .sidebar nav{gap:3px}
+  .sidebar nav button{padding:9px 8px;font-size:10px}
   .content{padding-left:10px;padding-right:10px}
   .kpis{gap:7px}
   .value{font-size:19px}
@@ -54,7 +54,7 @@
 <aside class="sidebar"><div class="brand">kyn<span>ex</span></div><nav id="nav">
 <button class="active" data-page="dashboard">Visão geral</button><button data-page="transactions">Transações</button><button data-page="revenues">Receitas</button><button data-page="bills">Contas a pagar</button>
 </nav></aside>
-<main class="main"><header class="top"><h1 id="pageTitle">Visão geral</h1></header><div class="content">
+<main class="main"><div class="content">
 <section class="page active" id="dashboard">
 <div class="dash-head"><div><div class="eyebrow">CENTRAL FINANCEIRA</div><h2>Visão geral</h2><p class="muted">Acompanhe sua vida financeira em um só lugar.</p></div></div>
 <div class="dash-period"><span class="muted">Resumo do mês</span><strong id="dashMonth"></strong></div>
@@ -96,7 +96,7 @@ const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:
 function save(){for(const [k,v] of Object.entries(keys))localStorage.setItem(v,JSON.stringify(db[k]));render();if(currentUser)syncAll().catch(e=>toast('Erro ao sincronizar: '+e.message));else toast('Salvo localmente. Entre para sincronizar na nuvem.')}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2400)}
 const titles={dashboard:'Visão geral',transactions:'Transações',revenues:'Receitas',bills:'Contas a pagar'};
-document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('pageTitle').textContent=titles[b.dataset.page];render()});
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;const page=b.dataset.page;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('#nav button[data-page]').forEach(x=>x.classList.toggle('active',x===b));render();});
 function goPage(page){const b=document.querySelector('nav button[data-page="'+page+'"]');if(b)b.click();}
 const expenseCategories=['Alimentação','Mercado','Moradia','Água','Energia elétrica','Internet e telefone','Transporte','Combustível','Saúde','Farmácia','Educação','Lazer','Compras pessoais','Assinaturas','Pets','Impostos e taxas','Outros'];
 const revenueCategories=['Salário','Renda extra','Freelance / serviços','Vendas','Reembolso','Rendimentos','Presente','Outros'];
