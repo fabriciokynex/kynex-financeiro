@@ -630,7 +630,7 @@ function updateFinancing(e,id){
  if(unpaid.length){const base=Math.floor(remainingCents/unpaid.length),rest=remainingCents-base*unpaid.length;unpaid.forEach((inst,index)=>inst.amount=(base+(index===unpaid.length-1?rest:0))/100);}
  closeFinancingForm();save();toast('Financiamento atualizado.');
 }
-function settleFinancingInstallment(id,instId){const item=(db.loans||[]).find(x=>x.id===id&&x.kind==='financing'),inst=item?.installments.find(x=>x.id===instId);if(!inst||inst.paid)return;if(!confirm('Marcar esta parcela do financiamento como paga?'))return;inst.paid=true;inst.paidAt=localToday();save();toast('Parcela do financiamento atualizada.');}
+function settleFinancingInstallment(id,instId){const item=(db.loans||[]).find(x=>x.id===id&&x.kind==='financing'),inst=item?.installments.find(x=>x.id===instId);if(!inst||inst.paid)return;inst.paid=true;inst.paidAt=localToday();save();toast('Parcela do financiamento marcada como paga.');}
 function renderCreditSummaryCards(){
  const groups=[{kind:'financing',debt:'dashboardFinancingDebt',pending:'dashboardFinancingPending'},{kind:'loan',debt:'dashboardLoansDebt',pending:'dashboardLoansPending'}];
  groups.forEach(g=>{const list=(db.loans||[]).filter(x=>g.kind==='financing'?x.kind==='financing':x.kind!=='financing'),pending=list.flatMap(x=>(x.installments||[]).filter(i=>!i.paid)),debt=pending.reduce((sum,i)=>sum+Number(i.amount||0),0),v=document.getElementById(g.debt),p=document.getElementById(g.pending);if(v)v.textContent=money(debt);if(p)p.textContent=pending.length+' parcelas pendentes';});
