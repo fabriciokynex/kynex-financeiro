@@ -105,6 +105,23 @@ create index if not exists investments_workspace_id_idx on public.investments(wo
 create index if not exists receivables_workspace_id_idx on public.receivables(workspace_id);
 create index if not exists loans_workspace_id_idx on public.loans(workspace_id);
 
+-- Impede referências cruzadas entre painéis (ex.: transação de um painel
+-- apontando para conta ou cartão de outro painel).
+create unique index if not exists accounts_id_workspace_uidx on public.accounts(id, workspace_id);
+create unique index if not exists cards_id_workspace_uidx on public.cards(id, workspace_id);
+alter table public.transactions drop constraint if exists transactions_account_id_fkey;
+alter table public.transactions drop constraint if exists transactions_card_id_fkey;
+alter table public.card_invoices drop constraint if exists card_invoices_card_id_fkey;
+alter table public.transactions
+  add constraint transactions_account_workspace_fkey
+  foreign key (account_id, workspace_id) references public.accounts(id, workspace_id);
+alter table public.transactions
+  add constraint transactions_card_workspace_fkey
+  foreign key (card_id, workspace_id) references public.cards(id, workspace_id);
+alter table public.card_invoices
+  add constraint card_invoices_card_workspace_fkey
+  foreign key (card_id, workspace_id) references public.cards(id, workspace_id);
+
 create or replace function public.owns_financial_workspace(target_workspace_id uuid)
 returns boolean language sql stable security definer set search_path = public
 as $$
@@ -119,11 +136,18 @@ grant execute on function public.owns_financial_workspace(uuid) to authenticated
 
 alter table public.financial_workspaces enable row level security;
 drop policy if exists financial_workspaces_owner_all on public.financial_workspaces;
-create policy financial_workspaces_owner_all on public.financial_workspaces
-for all to authenticated using (owner_id = auth.uid())
-with check (owner_id = auth.uid());
+drop policy if exists financial_workspaces_owner_select on public.financial_workspaces;
+drop policy if exists financial_workspaces_owner_insert on public.financial_workspaces;
+drop policy if exists financial_workspaces_owner_update on public.financial_workspaces;
+create policy financial_workspaces_owner_select on public.financial_workspaces
+for select to authenticated using (owner_id = auth.uid());
+create policy financial_workspaces_owner_insert on public.financial_workspaces
+for insert to authenticated with check (owner_id = auth.uid());
+create policy financial_workspaces_owner_update on public.financial_workspaces
+for update to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 
-grant select, insert, update, delete on public.financial_workspaces to authenticated;
+grant select, insert, update on public.financial_workspaces to authenticated;
+revoke delete on public.financial_workspaces from authenticated;
 
 -- Remove as políticas permissivas antigas: RLS permissiva combina políticas com OR.
 drop policy if exists accounts_owner_all on public.accounts;
