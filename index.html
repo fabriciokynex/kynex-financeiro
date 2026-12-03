@@ -678,16 +678,24 @@ render();
 let financialWorkspaces=[];
 let activeFinancialWorkspace=null;
 let workspaceRootKeys={};
+let workspaceOwnerId=null;
+const legacyStorageKeys={transactions:"kynex_transactions",accounts:"kynex_accounts",cards:"kynex_cards",card_invoices:"kynex_card_invoices",bills:"kynex_bills",budgets:"kynex_budgets",goals:"kynex_goals",investments:"kynex_investments",receivables:"kynex_receivables",loans:"kynex_loans"};
 function setWorkspaceForUser(user){
  if(!user?.id)throw new Error("Não foi possível identificar o usuário.");
- snapshotLocalData();
+ // Só captura a base antiga no primeiro vínculo ou o estado do mesmo usuário.
+ // Nunca copia chaves já namespaced de outro usuário.
+ if(workspaceOwnerId===null||workspaceOwnerId===user.id)snapshotLocalData();
  const prefix="kynex_user_"+user.id+"_";
  for(const module of Object.keys(keys)){
   const root=prefix+module;
-  if(localStorage.getItem(root)===null){const old=localStorage.getItem(keys[module]);if(old!==null)localStorage.setItem(root,old);}
+  if(localStorage.getItem(root)===null){
+   const legacy=localStorage.getItem(legacyStorageKeys[module]);
+   if(legacy!==null&&workspaceOwnerId===null)localStorage.setItem(root,legacy);
+  }
   workspaceRootKeys[module]=root;keys[module]=root;
   try{db[module]=JSON.parse(localStorage.getItem(root)||"[]");if(!Array.isArray(db[module]))db[module]=[];}catch{db[module]=[];}
  }
+ workspaceOwnerId=user.id;
 }
 function workspaceStorageKey(module,id){return "kynex_user_"+currentUser.id+"_workspace_"+id+"_"+module;}
 async function prepareFinancialWorkspace(){
