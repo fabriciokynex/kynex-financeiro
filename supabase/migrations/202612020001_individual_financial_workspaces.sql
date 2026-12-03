@@ -208,5 +208,3 @@ end;
 $$;
 revoke all on function public.set_default_financial_workspace(uuid) from public;
 grant execute on function public.set_default_financial_workspace(uuid) to authenticated;
-
-commit;
