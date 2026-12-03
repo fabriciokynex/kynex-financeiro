@@ -213,6 +213,9 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 .receivable-filters label{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;color:var(--muted);font-size:12px;font-weight:700}
 .receivable-filters select{width:100%;min-width:0}
 @media(max-width:700px){.receivable-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:11px}.receivable-filters label{font-size:11px}.receivable-filters select{font-size:13px}}
+</style>
+<style>
+.workspace-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:13px 16px;border:1px solid #285447;border-radius:14px;background:linear-gradient(110deg,#102b29,#102031);box-shadow:0 8px 24px #0003}.workspace-info{display:grid;gap:3px;min-width:0}.workspace-kicker{font-size:9px;letter-spacing:1.7px;color:#69d8b4;font-weight:800}.workspace-info strong{font-size:14px;color:#eefbf6}.workspace-controls{display:flex;align-items:center;gap:8px}.workspace-controls select{width:auto;min-width:180px;max-width:260px}.workspace-controls .btn{white-space:nowrap}@media(max-width:650px){.workspace-bar{align-items:stretch;flex-direction:column}.workspace-controls{display:grid;grid-template-columns:1fr 1fr}.workspace-controls select{grid-column:1/-1;width:100%;max-width:none}.workspace-controls .btn{width:100%}}
 </style></head>
 <body>
 <div id="entryGate" class="entry-gate"></div>
@@ -237,6 +240,7 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
 <button type="button" id="mobileMoreButton" aria-expanded="false"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Menu</span></button>
 </nav>
 <main class="main"><div class="content">
+<div id="workspaceBar" class="workspace-bar" hidden><div class="workspace-info"><span class="workspace-kicker">PAINEL FINANCEIRO</span><strong id="workspaceActiveName">Carregando painel...</strong></div><div class="workspace-controls"><select id="workspaceSelect" aria-label="Selecionar painel" onchange="switchFinancialWorkspace(this.value)"></select><button class="btn" type="button" onclick="createFinancialWorkspace()">+ Novo</button><button class="btn" type="button" onclick="manageFinancialWorkspace()">Gerenciar</button></div></div>
 <section class="page active" id="dashboard">
 <div class="dash-head"><div><div class="eyebrow">CENTRAL FINANCEIRA</div><h2>Visão geral</h2><p class="muted">Acompanhe sua vida financeira em um só lugar.</p></div><button class="btn" type="button" id="refreshDashboardBtn" onclick="refreshDashboard()">↻ Atualizar</button></div>
 <div class="dash-period dash-filterbar"><span class="dash-filter-label">Período</span><div class="dash-filter-controls"><select id="dashboardMonthFilter" aria-label="Mês" onchange="changeDashboardPeriod()"><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select><select id="dashboardYearFilter" aria-label="Ano" onchange="changeDashboardPeriod()"></select></div><strong id="dashMonth" class="dash-period-label"></strong></div>
@@ -332,7 +336,7 @@ function setWorkspaceForUser(user){
  }
 }
 let currentUser=null;
-const keys={transactions:'kynex_transactions',accounts:'kynex_accounts',cards:'kynex_cards',bills:'kynex_bills',budgets:'kynex_budgets',goals:'kynex_goals',investments:'kynex_investments',loans:'kynex_loans'};
+const keys={transactions:'kynex_transactions',accounts:'kynex_accounts',cards:'kynex_cards',bills:'kynex_bills',budgets:'kynex_budgets',goals:'kynex_goals',investments:'kynex_investments',receivables:'kynex_receivables',loans:'kynex_loans'};
 let db={};for(const [k,v] of Object.entries(keys)){try{db[k]=JSON.parse(localStorage.getItem(v)||'[]')}catch{db[k]=[]}}
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){for(const [k,v] of Object.entries(keys))localStorage.setItem(v,JSON.stringify(db[k]));render();if(currentUser)syncAll().catch(e=>toast('Erro ao sincronizar: '+e.message));else toast('Salvo localmente. Entre para sincronizar na nuvem.')}
@@ -473,7 +477,7 @@ function clearData(){if(!confirm('Isso apagará os dados locais do Kynex neste n
 
 const tableMap={transactions:'transactions',accounts:'accounts',cards:'cards',bills:'bills',budgets:'budgets',goals:'goals',investments:'investments',receivables:'receivables',loans:'loans'};
 function toRemote(t,x){
- const b={id:x.id,owner_id:currentUser.id};
+ const b={id:x.id,owner_id:currentUser.id,workspace_id:activeFinancialWorkspace?.id};
  if(t==='transactions')Object.assign(b,{description:x.description,transaction_type:x.type==='Receita'?'income':'expense',category:x.category||null,transaction_date:x.date,amount:Number(x.amount||0),account_id:x.accountId||x.account_id||null,card_id:x.cardId||x.card_id||null,notes:x.purchaseGroupId?JSON.stringify({kynexPurchase:{group:x.purchaseGroupId,paymentMethod:x.paymentMethod,cardName:x.cardName,installmentNumber:x.installmentNumber,installmentCount:x.installmentCount,purchaseDate:x.purchaseDate,source:x.source}}):x.notes||null});
  if(t==='accounts')Object.assign(b,{name:x.name,institution:x.institution||null,account_type:x.type||x.account_type||null,initial_balance:Number(x.balance||x.initial_balance||0)});
  if(t==='cards')Object.assign(b,{name:x.name,institution:x.institution||null,credit_limit:Number(x.limit||x.credit_limit||0),closing_day:x.closing?Number(x.closing):x.closing_day?Number(x.closing_day):null,due_day:x.dueDay?Number(x.dueDay):x.due_day?Number(x.due_day):null});
@@ -667,5 +671,112 @@ function renderLoans(){const loans=(db.loans||[]).filter(x=>x.kind!=='financing'
 
 render();
 
+
+
+/* Painéis individuais: um usuário, múltiplos espaços isolados. */
+let financialWorkspaces=[];
+let activeFinancialWorkspace=null;
+let workspaceRootKeys={};
+let workspaceOwnerId=null;
+const legacyStorageKeys={transactions:"kynex_transactions",accounts:"kynex_accounts",cards:"kynex_cards",bills:"kynex_bills",budgets:"kynex_budgets",goals:"kynex_goals",investments:"kynex_investments",receivables:"kynex_receivables",loans:"kynex_loans"};
+function setWorkspaceForUser(user){
+ if(!user?.id)throw new Error("Não foi possível identificar o usuário.");
+ // Só captura a base antiga no primeiro vínculo ou o estado do mesmo usuário.
+ // Nunca copia chaves já namespaced de outro usuário.
+ if(workspaceOwnerId===null||workspaceOwnerId===user.id)snapshotLocalData();
+ const prefix="kynex_user_"+user.id+"_";
+ for(const module of Object.keys(keys)){
+  const root=prefix+module;
+  if(localStorage.getItem(root)===null){
+   const legacy=localStorage.getItem(legacyStorageKeys[module]);
+   if(legacy!==null&&workspaceOwnerId===null)localStorage.setItem(root,legacy);
+  }
+  workspaceRootKeys[module]=root;keys[module]=root;
+  try{db[module]=JSON.parse(localStorage.getItem(root)||"[]");if(!Array.isArray(db[module]))db[module]=[];}catch{db[module]=[];}
+ }
+ workspaceOwnerId=user.id;
+}
+function workspaceStorageKey(module,id){return "kynex_user_"+currentUser.id+"_workspace_"+id+"_"+module;}
+async function prepareFinancialWorkspace(){
+ if(!currentUser)throw new Error("Entre na sua conta para acessar os painéis.");
+ const query=()=>supabaseClient.from("financial_workspaces").select("id,name,is_default,is_archived,created_at").eq("owner_id",currentUser.id).order("created_at",{ascending:true});
+ let {data,error}=await query();if(error)throw error;financialWorkspaces=data||[];
+ if(!financialWorkspaces.length){const created=await supabaseClient.rpc("create_financial_workspace",{workspace_name:"Meu painel"});if(created.error)throw created.error;const refreshed=await query();if(refreshed.error)throw refreshed.error;financialWorkspaces=refreshed.data||[];}
+ const activeKey="kynex_user_"+currentUser.id+"_active_financial_workspace";
+ let chosen=financialWorkspaces.find(w=>w.id===localStorage.getItem(activeKey)&&!w.is_archived);
+ if(!chosen)chosen=financialWorkspaces.find(w=>w.is_default&&!w.is_archived)||financialWorkspaces.find(w=>!w.is_archived);
+ if(!chosen)throw new Error("Não existe painel ativo. Restaure um painel antes de continuar.");
+ activeFinancialWorkspace=chosen;localStorage.setItem(activeKey,chosen.id);
+ const importKey="kynex_user_"+currentUser.id+"_legacy_workspace_imported";
+ const shouldImportLegacy=localStorage.getItem(importKey)!=="1";
+ for(const module of Object.keys(keys)){
+  const scoped=workspaceStorageKey(module,chosen.id);
+  if(localStorage.getItem(scoped)===null&&shouldImportLegacy){const root=workspaceRootKeys[module]||("kynex_user_"+currentUser.id+"_"+module);const value=localStorage.getItem(root);if(value!==null)localStorage.setItem(scoped,value);}
+  keys[module]=scoped;
+  try{db[module]=JSON.parse(localStorage.getItem(scoped)||"[]");if(!Array.isArray(db[module]))db[module]=[];}catch{db[module]=[];}
+ }
+ if(shouldImportLegacy)localStorage.setItem(importKey,"1");
+ renderWorkspaceBar();
+}
+function renderWorkspaceBar(){
+ const bar=document.getElementById("workspaceBar");if(!bar||!activeFinancialWorkspace)return;
+ bar.hidden=false;document.getElementById("workspaceActiveName").textContent=activeFinancialWorkspace.name+(activeFinancialWorkspace.is_default?" · Padrão":"");
+ const select=document.getElementById("workspaceSelect");
+ select.innerHTML=financialWorkspaces.filter(w=>!w.is_archived).map(w=>'<option value="'+esc(w.id)+'" '+(w.id===activeFinancialWorkspace.id?'selected':'')+'>'+esc(w.name)+(w.is_default?' · Padrão':'')+'</option>').join("");
+}
+async function loadCloud(){
+ if(!supabaseClient||!currentUser)throw new Error("Conexão segura indisponível.");
+ await prepareFinancialWorkspace();
+ for(const t of Object.keys(tableMap)){
+  if(!Array.isArray(db[t]))db[t]=[];
+  const {data,error}=await supabaseClient.from(tableMap[t]).select("*").eq("workspace_id",activeFinancialWorkspace.id);
+  if(error)throw error;
+  const cloud=(data||[]).map(x=>fromRemote(t,x));
+  const merged=new Map();for(const item of cloud)merged.set(item.id,item);for(const item of db[t])merged.set(item.id,item);
+  db[t]=Array.from(merged.values());localStorage.setItem(keys[t],JSON.stringify(db[t]));
+ }
+ render();
+}
+async function syncAll(){
+ if(!supabaseClient||!currentUser||!activeFinancialWorkspace)throw new Error("Painel financeiro ainda não foi inicializado.");
+ for(const t of Object.keys(tableMap)){
+  const items=Array.isArray(db[t])?db[t]:[];if(!items.length)continue;
+  const payload=items.map(x=>({...toRemote(t,x),workspace_id:activeFinancialWorkspace.id,owner_id:currentUser.id}));
+  const {error}=await supabaseClient.from(tableMap[t]).upsert(payload,{onConflict:"id"});if(error)throw error;
+ }
+}
+async function switchFinancialWorkspace(id){
+ const next=financialWorkspaces.find(w=>w.id===id&&!w.is_archived);if(!next||next.id===activeFinancialWorkspace?.id)return;
+ for(const [module,key] of Object.entries(keys))localStorage.setItem(key,JSON.stringify(db[module]||[]));
+ activeFinancialWorkspace=next;localStorage.setItem("kynex_user_"+currentUser.id+"_active_financial_workspace",next.id);
+ for(const module of Object.keys(keys)){keys[module]=workspaceStorageKey(module,next.id);try{db[module]=JSON.parse(localStorage.getItem(keys[module])||"[]");if(!Array.isArray(db[module]))db[module]=[];}catch{db[module]=[];}}
+ renderWorkspaceBar();try{await loadCloud();await syncAll();render();toast("Painel alterado.");}catch(e){toast("Falha ao carregar painel: "+e.message);}
+}
+async function createFinancialWorkspace(){
+ const name=prompt("Nome do novo painel:");if(name===null)return;if(!name.trim())return toast("Informe um nome.");
+ const {data:id,error}=await supabaseClient.rpc("create_financial_workspace",{workspace_name:name.trim()});if(error)return toast("Não foi possível criar: "+error.message);
+ const refreshed=await supabaseClient.from("financial_workspaces").select("id,name,is_default,is_archived,created_at").eq("owner_id",currentUser.id).order("created_at",{ascending:true});if(refreshed.error)return toast(refreshed.error.message);
+ financialWorkspaces=refreshed.data||[];await switchFinancialWorkspace(id);
+}
+async function manageFinancialWorkspace(){
+ if(!activeFinancialWorkspace)return;
+ const choice=prompt("Gerenciar painel: 1 renomear · 2 definir como padrão · 3 arquivar painel · 4 restaurar painel arquivado");if(!choice)return;
+ if(choice==="4"){
+  const archived=financialWorkspaces.filter(w=>w.is_archived);if(!archived.length)return toast("Não há painéis arquivados.");
+  const listing=archived.map((w,i)=>(i+1)+". "+w.name).join("\\n");const answer=prompt("Qual painel deseja restaurar? Informe o número:\\n"+listing);const selected=archived[Number(answer)-1];if(!selected)return toast("Seleção inválida.");
+  const {error}=await supabaseClient.from("financial_workspaces").update({is_archived:false,updated_at:new Date().toISOString()}).eq("id",selected.id);if(error)return toast(error.message);
+  selected.is_archived=false;if(!financialWorkspaces.some(w=>w.is_default&&!w.is_archived)){const {error:setError}=await supabaseClient.rpc("set_default_financial_workspace",{target_workspace_id:selected.id});if(setError)return toast(setError.message);selected.is_default=true;}
+  renderWorkspaceBar();toast("Painel restaurado. Selecione-o na lista.");return;
+ }
+ if(choice==="1"){const name=prompt("Novo nome do painel:",activeFinancialWorkspace.name);if(name===null||!name.trim())return;const {error}=await supabaseClient.from("financial_workspaces").update({name:name.trim(),updated_at:new Date().toISOString()}).eq("id",activeFinancialWorkspace.id);if(error)return toast(error.message);activeFinancialWorkspace.name=name.trim();}
+ else if(choice==="2"){const {error}=await supabaseClient.rpc("set_default_financial_workspace",{target_workspace_id:activeFinancialWorkspace.id});if(error)return toast(error.message);financialWorkspaces.forEach(w=>w.is_default=w.id===activeFinancialWorkspace.id);}
+ else if(choice==="3"){
+  if(financialWorkspaces.filter(w=>!w.is_archived).length<=1)return toast("Mantenha pelo menos um painel ativo.");
+  if(activeFinancialWorkspace.is_default){const other=financialWorkspaces.find(w=>w.id!==activeFinancialWorkspace.id&&!w.is_archived);if(other){const {error}=await supabaseClient.rpc("set_default_financial_workspace",{target_workspace_id:other.id});if(error)return toast(error.message);financialWorkspaces.forEach(w=>w.is_default=w.id===other.id);}}
+  const {error}=await supabaseClient.from("financial_workspaces").update({is_archived:true,updated_at:new Date().toISOString()}).eq("id",activeFinancialWorkspace.id);if(error)return toast(error.message);
+  activeFinancialWorkspace.is_archived=true;financialWorkspaces=financialWorkspaces.map(w=>w.id===activeFinancialWorkspace.id?activeFinancialWorkspace:w);const next=financialWorkspaces.find(w=>!w.is_archived);if(next)await switchFinancialWorkspace(next.id);return;
+ }
+ financialWorkspaces=financialWorkspaces.map(w=>w.id===activeFinancialWorkspace.id?activeFinancialWorkspace:w);renderWorkspaceBar();toast("Painel atualizado.");
+}
 
 </script></body></html>
