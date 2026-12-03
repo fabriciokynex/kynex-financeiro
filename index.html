@@ -483,8 +483,7 @@ function render(){
  document.getElementById('budgetRows').innerHTML=db.budgets.map(x=>'<div class="card"><b>'+esc(x.category)+'</b><div class="value">'+money(x.limit)+'</div></div>').join('')||'<div class="empty">Nenhum orçamento cadastrado.</div>';
  document.getElementById('goalRows').innerHTML=db.goals.map(x=>'<div class="card"><b>'+esc(x.name)+'</b><p>'+money(x.saved)+' de '+money(x.target)+'</p><progress max="'+(x.target||1)+'" value="'+Math.min(x.saved,x.target)+'" style="width:100%"></progress><button class="btn danger" onclick="removeItem(\'goals\',\''+x.id+'\')">Excluir</button></div>').join('')||'<div class="empty">Nenhuma meta cadastrada.</div>';
  document.getElementById('investmentRows').innerHTML=rows('investments',['name','institution','amount']);
- const allIncome=db.transactions.filter(x=>x.type==='Receita').reduce((a,x)=>a+Number(x.amount||0),0),allExpenses=db.transactions.filter(x=>x.type==='Despesa').reduce((a,x)=>a+Number(x.amount||0),0);
- document.getElementById('reportContent').innerHTML='<p>Receitas registradas: <b>'+money(allIncome)+'</b></p><p>Despesas registradas: <b>'+money(allExpenses)+'</b></p><p>Resultado acumulado: <b>'+money(allIncome-allExpenses)+'</b></p><p>Transações registradas: <b>'+db.transactions.length+'</b></p>';renderMonthlyStatement();
+ renderMonthlyStatement();
  renderPurchases();
  renderFinancing();renderCreditSummaryCards();
  const cardLimits=cardLimitData();const availableEl=document.getElementById('dashboardAvailableLimit'),totalEl=document.getElementById('dashboardTotalLimit');if(availableEl)availableEl.textContent=money(cardLimits.available);if(totalEl)totalEl.textContent=money(cardLimits.total);
