@@ -707,12 +707,15 @@ async function prepareFinancialWorkspace(){
  if(!chosen)chosen=financialWorkspaces.find(w=>w.is_default&&!w.is_archived)||financialWorkspaces.find(w=>!w.is_archived);
  if(!chosen)throw new Error("Não existe painel ativo. Restaure um painel antes de continuar.");
  activeFinancialWorkspace=chosen;localStorage.setItem(activeKey,chosen.id);
+ const importKey="kynex_user_"+currentUser.id+"_legacy_workspace_imported";
+ const shouldImportLegacy=localStorage.getItem(importKey)!=="1";
  for(const module of Object.keys(keys)){
   const scoped=workspaceStorageKey(module,chosen.id);
-  if(localStorage.getItem(scoped)===null){const root=workspaceRootKeys[module]||("kynex_user_"+currentUser.id+"_"+module);const value=localStorage.getItem(root);if(value!==null)localStorage.setItem(scoped,value);}
+  if(localStorage.getItem(scoped)===null&&shouldImportLegacy){const root=workspaceRootKeys[module]||("kynex_user_"+currentUser.id+"_"+module);const value=localStorage.getItem(root);if(value!==null)localStorage.setItem(scoped,value);}
   keys[module]=scoped;
   try{db[module]=JSON.parse(localStorage.getItem(scoped)||"[]");if(!Array.isArray(db[module]))db[module]=[];}catch{db[module]=[];}
  }
+ if(shouldImportLegacy)localStorage.setItem(importKey,"1");
  renderWorkspaceBar();
 }
 function renderWorkspaceBar(){
