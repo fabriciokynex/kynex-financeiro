@@ -336,7 +336,7 @@ function setWorkspaceForUser(user){
  }
 }
 let currentUser=null;
-const keys={transactions:'kynex_transactions',accounts:'kynex_accounts',cards:'kynex_cards',card_invoices:'kynex_card_invoices',bills:'kynex_bills',budgets:'kynex_budgets',goals:'kynex_goals',investments:'kynex_investments',receivables:'kynex_receivables',loans:'kynex_loans'};
+const keys={transactions:'kynex_transactions',accounts:'kynex_accounts',cards:'kynex_cards',bills:'kynex_bills',budgets:'kynex_budgets',goals:'kynex_goals',investments:'kynex_investments',receivables:'kynex_receivables',loans:'kynex_loans'};
 let db={};for(const [k,v] of Object.entries(keys)){try{db[k]=JSON.parse(localStorage.getItem(v)||'[]')}catch{db[k]=[]}}
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){for(const [k,v] of Object.entries(keys))localStorage.setItem(v,JSON.stringify(db[k]));render();if(currentUser)syncAll().catch(e=>toast('Erro ao sincronizar: '+e.message));else toast('Salvo localmente. Entre para sincronizar na nuvem.')}
@@ -476,7 +476,6 @@ function restore(e){const f=e.target.files[0];if(!f)return;const r=new FileReade
 function clearData(){if(!confirm('Isso apagará os dados locais do Kynex neste navegador. Continuar?'))return;for(const [k,v] of Object.entries(keys)){db[k]=[];localStorage.removeItem(v)}render();toast('Dados locais apagados.')}
 
 const tableMap={transactions:'transactions',accounts:'accounts',cards:'cards',bills:'bills',budgets:'budgets',goals:'goals',investments:'investments',receivables:'receivables',loans:'loans'};
-tableMap.card_invoices='card_invoices';
 function toRemote(t,x){
  const b={id:x.id,owner_id:currentUser.id,workspace_id:activeFinancialWorkspace?.id};
  if(t==='transactions')Object.assign(b,{description:x.description,transaction_type:x.type==='Receita'?'income':'expense',category:x.category||null,transaction_date:x.date,amount:Number(x.amount||0),account_id:x.accountId||x.account_id||null,card_id:x.cardId||x.card_id||null,notes:x.purchaseGroupId?JSON.stringify({kynexPurchase:{group:x.purchaseGroupId,paymentMethod:x.paymentMethod,cardName:x.cardName,installmentNumber:x.installmentNumber,installmentCount:x.installmentCount,purchaseDate:x.purchaseDate,source:x.source}}):x.notes||null});
@@ -679,7 +678,7 @@ let financialWorkspaces=[];
 let activeFinancialWorkspace=null;
 let workspaceRootKeys={};
 let workspaceOwnerId=null;
-const legacyStorageKeys={transactions:"kynex_transactions",accounts:"kynex_accounts",cards:"kynex_cards",card_invoices:"kynex_card_invoices",bills:"kynex_bills",budgets:"kynex_budgets",goals:"kynex_goals",investments:"kynex_investments",receivables:"kynex_receivables",loans:"kynex_loans"};
+const legacyStorageKeys={transactions:"kynex_transactions",accounts:"kynex_accounts",cards:"kynex_cards",bills:"kynex_bills",budgets:"kynex_budgets",goals:"kynex_goals",investments:"kynex_investments",receivables:"kynex_receivables",loans:"kynex_loans"};
 function setWorkspaceForUser(user){
  if(!user?.id)throw new Error("Não foi possível identificar o usuário.");
  // Só captura a base antiga no primeiro vínculo ou o estado do mesmo usuário.
