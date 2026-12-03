@@ -766,16 +766,16 @@ function createLoan(e){e.preventDefault();const x=Object.fromEntries(new FormDat
 function settleLoanInstallment(loanId,installmentId){const loan=db.loans.find(x=>x.id===loanId),inst=loan?.installments.find(x=>x.id===installmentId);if(!inst||inst.paid)return;inst.paid=true;inst.paidAt=localToday();save();toast('Parcela marcada como paga.')}
 function renderLoans(){const loans=(db.loans||[]).filter(x=>x.kind!=='financing'),remaining=l=>l.installments.filter(i=>!i.paid).reduce((s,i)=>s+Number(i.amount||0),0),debt=loans.reduce((s,l)=>s+remaining(l),0),pending=loans.flatMap(l=>l.installments.filter(i=>!i.paid).map(i=>({loan:l,installment:i}))).sort((a,b)=>a.installment.due.localeCompare(b.installment.due)),next=pending[0];const summary=document.getElementById('loanSummary');if(summary)summary.innerHTML='<div class="card"><div class="muted">Saldo devedor</div><div class="value">'+money(debt)+'</div></div><div class="card"><div class="muted">Parcelas pendentes</div><div class="value">'+pending.length+'</div></div><div class="card"><div class="muted">Contratos cadastrados</div><div class="value">'+loans.length+'</div></div>';const dash=document.getElementById('loansDashboard');if(dash)dash.innerHTML='<div class="loan-metric loan-metric-main"><div class="loan-metric-top"><span class="loan-metric-icon">▤</span><span class="loan-metric-label">Saldo devedor</span></div><div class="value">'+money(debt)+'</div><div class="loan-metric-foot">Total restante dos contratos</div></div><div class="loan-metric"><div class="loan-metric-top"><span class="loan-metric-icon">◷</span><span class="loan-metric-label">Parcelas pendentes</span></div><div class="value">'+pending.length+'</div><div class="loan-metric-foot">Parcelas ainda não quitadas</div></div><div class="loan-metric"><div class="loan-metric-top"><span class="loan-metric-icon">▣</span><span class="loan-metric-label">Próximo vencimento</span></div><div class="value loan-next-date">'+(next?esc(next.installment.due.split('-').reverse().join('/')):'—')+'</div><div class="loan-metric-foot">'+(next?esc(next.loan.counterparty):'Nenhuma parcela pendente')+'</div></div>';const rowsEl=document.getElementById('loanRows');if(rowsEl)rowsEl.innerHTML=loans.flatMap(l=>l.installments.map(i=>'<tr><td>'+esc(l.counterparty)+'</td><td>'+esc(l.description)+'</td><td>'+i.number+'/'+l.installments.length+'</td><td>'+esc(i.due.split('-').reverse().join('/'))+'</td><td>'+money(i.amount)+'</td><td>'+money(i.paid?0:i.amount)+'</td><td>'+(i.paid?'<span class="muted">Concluída</span>':'<button class="btn primary" onclick="settleLoanInstallment(&quot;'+l.id+'&quot;,&quot;'+i.id+'&quot;)">Marcar paga</button>')+'</td></tr>')).join('')||'<tr><td colspan="7" class="empty">Nenhum empréstimo cadastrado. Clique em “Novo empréstimo” para começar.</td></tr>'}
 
-render();
-
-
-
-/* Painéis individuais: um usuário, múltiplos espaços isolados. */
 let financialWorkspaces=[];
 let activeFinancialWorkspace=null;
 let workspaceRootKeys={};
 let workspaceOwnerId=null;
 const legacyStorageKeys={transactions:"kynex_transactions",accounts:"kynex_accounts",cards:"kynex_cards",bills:"kynex_bills",budgets:"kynex_budgets",goals:"kynex_goals",investments:"kynex_investments",receivables:"kynex_receivables",loans:"kynex_loans"};
+render();
+
+
+
+/* Painéis individuais: um usuário, múltiplos espaços isolados. */
 function setWorkspaceForUser(user){
  if(!user?.id)throw new Error("Não foi possível identificar o usuário.");
  // Só captura a base antiga no primeiro vínculo ou o estado do mesmo usuário.
