@@ -750,16 +750,21 @@ async function createFinancialWorkspace(){
 }
 async function manageFinancialWorkspace(){
  if(!activeFinancialWorkspace)return;
- const choice=prompt("Gerenciar painel: 1 renomear · 2 definir como padrão · 3 arquivar/restaurar");if(!choice)return;
+ const choice=prompt("Gerenciar painel: 1 renomear · 2 definir como padrão · 3 arquivar painel · 4 restaurar painel arquivado");if(!choice)return;
+ if(choice==="4"){
+  const archived=financialWorkspaces.filter(w=>w.is_archived);if(!archived.length)return toast("Não há painéis arquivados.");
+  const listing=archived.map((w,i)=>(i+1)+". "+w.name).join("\\n");const answer=prompt("Qual painel deseja restaurar? Informe o número:\\n"+listing);const selected=archived[Number(answer)-1];if(!selected)return toast("Seleção inválida.");
+  const {error}=await supabaseClient.from("financial_workspaces").update({is_archived:false,updated_at:new Date().toISOString()}).eq("id",selected.id);if(error)return toast(error.message);
+  selected.is_archived=false;if(!financialWorkspaces.some(w=>w.is_default&&!w.is_archived)){const {error:setError}=await supabaseClient.rpc("set_default_financial_workspace",{target_workspace_id:selected.id});if(setError)return toast(setError.message);selected.is_default=true;}
+  renderWorkspaceBar();toast("Painel restaurado. Selecione-o na lista.");return;
+ }
  if(choice==="1"){const name=prompt("Novo nome do painel:",activeFinancialWorkspace.name);if(name===null||!name.trim())return;const {error}=await supabaseClient.from("financial_workspaces").update({name:name.trim(),updated_at:new Date().toISOString()}).eq("id",activeFinancialWorkspace.id);if(error)return toast(error.message);activeFinancialWorkspace.name=name.trim();}
  else if(choice==="2"){const {error}=await supabaseClient.rpc("set_default_financial_workspace",{target_workspace_id:activeFinancialWorkspace.id});if(error)return toast(error.message);financialWorkspaces.forEach(w=>w.is_default=w.id===activeFinancialWorkspace.id);}
  else if(choice==="3"){
-  const archived=activeFinancialWorkspace.is_archived;
-  if(!archived&&financialWorkspaces.filter(w=>!w.is_archived).length<=1)return toast("Mantenha pelo menos um painel ativo.");
-  if(!archived&&activeFinancialWorkspace.is_default){const other=financialWorkspaces.find(w=>w.id!==activeFinancialWorkspace.id&&!w.is_archived);if(other){const {error}=await supabaseClient.rpc("set_default_financial_workspace",{target_workspace_id:other.id});if(error)return toast(error.message);financialWorkspaces.forEach(w=>w.is_default=w.id===other.id);}}
-  const {error}=await supabaseClient.from("financial_workspaces").update({is_archived:!archived,updated_at:new Date().toISOString()}).eq("id",activeFinancialWorkspace.id);if(error)return toast(error.message);
-  activeFinancialWorkspace.is_archived=!archived;
-  if(activeFinancialWorkspace.is_archived){financialWorkspaces=financialWorkspaces.map(w=>w.id===activeFinancialWorkspace.id?activeFinancialWorkspace:w);const next=financialWorkspaces.find(w=>!w.is_archived);if(next)await switchFinancialWorkspace(next.id);return;}
+  if(financialWorkspaces.filter(w=>!w.is_archived).length<=1)return toast("Mantenha pelo menos um painel ativo.");
+  if(activeFinancialWorkspace.is_default){const other=financialWorkspaces.find(w=>w.id!==activeFinancialWorkspace.id&&!w.is_archived);if(other){const {error}=await supabaseClient.rpc("set_default_financial_workspace",{target_workspace_id:other.id});if(error)return toast(error.message);financialWorkspaces.forEach(w=>w.is_default=w.id===other.id);}}
+  const {error}=await supabaseClient.from("financial_workspaces").update({is_archived:true,updated_at:new Date().toISOString()}).eq("id",activeFinancialWorkspace.id);if(error)return toast(error.message);
+  activeFinancialWorkspace.is_archived=true;financialWorkspaces=financialWorkspaces.map(w=>w.id===activeFinancialWorkspace.id?activeFinancialWorkspace:w);const next=financialWorkspaces.find(w=>!w.is_archived);if(next)await switchFinancialWorkspace(next.id);return;
  }
  financialWorkspaces=financialWorkspaces.map(w=>w.id===activeFinancialWorkspace.id?activeFinancialWorkspace:w);renderWorkspaceBar();toast("Painel atualizado.");
 }
