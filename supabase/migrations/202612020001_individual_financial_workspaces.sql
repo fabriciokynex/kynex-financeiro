@@ -114,13 +114,13 @@ alter table public.transactions drop constraint if exists transactions_card_id_f
 alter table public.card_invoices drop constraint if exists card_invoices_card_id_fkey;
 alter table public.transactions
   add constraint transactions_account_workspace_fkey
-  foreign key (account_id, workspace_id) references public.accounts(id, workspace_id);
+  foreign key (account_id, workspace_id) references public.accounts(id, workspace_id) on delete set null (account_id);
 alter table public.transactions
   add constraint transactions_card_workspace_fkey
-  foreign key (card_id, workspace_id) references public.cards(id, workspace_id);
+  foreign key (card_id, workspace_id) references public.cards(id, workspace_id) on delete set null (card_id);
 alter table public.card_invoices
   add constraint card_invoices_card_workspace_fkey
-  foreign key (card_id, workspace_id) references public.cards(id, workspace_id);
+  foreign key (card_id, workspace_id) references public.cards(id, workspace_id) on delete cascade;
 
 create or replace function public.owns_financial_workspace(target_workspace_id uuid)
 returns boolean language sql stable security definer set search_path = public
