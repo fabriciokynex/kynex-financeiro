@@ -285,6 +285,25 @@ input,select{background:#071415;border-color:#21413B;color:#E7F8F1}input:focus,s
  .sidebar{position:fixed!important;z-index:1301!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:min(82vw,290px)!important;height:100dvh!important;transform:translateX(-105%)!important;transition:transform .24s ease!important;overflow-y:auto!important}
  .sidebar.mobile-open{transform:translateX(0)!important}
 }
+
+/* Definitive navigation layout correction: one menu tree, no horizontal overflow */
+#nav{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:5px;width:100%;min-width:0;max-height:calc(100dvh - 100px);overflow-x:hidden;overflow-y:auto;box-sizing:border-box}
+#nav>a,#nav>.nav-group{display:flex;flex:0 0 auto;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#nav>.nav-group{position:relative;flex-direction:column;align-items:stretch;overflow:visible;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:10px}
+#nav .nav-group-toggle{display:flex;width:100%;min-width:0;max-width:100%;box-sizing:border-box;justify-content:space-between;white-space:normal;text-align:left;background:transparent}
+#nav .nav-submenu,#nav .nav-group.open .nav-submenu{position:static;inset:auto;display:none;flex-direction:column;gap:3px;width:100%;min-width:0;max-width:100%;max-height:none;box-sizing:border-box;overflow:visible;margin:2px 0 7px;padding:4px 0 4px 12px;background:transparent;border:0;border-left:1px solid rgba(198,181,141,.42);border-radius:0;box-shadow:none;transform:none}
+#nav .nav-group.open .nav-submenu{display:flex}
+#nav .nav-submenu a{display:block;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
+#nav .nav-group-toggle:hover,#nav .nav-group.open>.nav-group-toggle{background:rgba(198,181,141,.09);color:#F5F2EB}
+@media(max-width:850px){
+ #nav{flex-direction:column!important;align-items:stretch!important;overflow-x:hidden!important;overflow-y:auto!important;flex-wrap:nowrap!important}
+ #nav>.nav-group{position:relative!important;display:flex!important;flex-direction:column!important;flex:0 0 auto!important;width:100%!important}
+ #nav .nav-group-toggle{width:100%!important;white-space:normal!important}
+ #nav .nav-submenu{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;min-width:0!important;max-height:none!important;overflow:visible!important}
+}
+@media(max-width:700px){
+ #nav{max-height:calc(100dvh - 110px)!important;padding-bottom:12px!important}
+}
 </style>
 <style>
 .workspace-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:13px 16px;border:1px solid #285447;border-radius:14px;background:linear-gradient(110deg,#102b29,#102031);box-shadow:0 8px 24px #0003}.workspace-info{display:grid;gap:3px;min-width:0}.workspace-kicker{font-size:9px;letter-spacing:1.7px;color:#69d8b4;font-weight:800}.workspace-info strong{font-size:14px;color:#eefbf6}.workspace-controls{display:flex;align-items:center;gap:8px}.workspace-controls select{width:auto;min-width:180px;max-width:260px}.workspace-controls .btn{white-space:nowrap}@media(max-width:650px){.workspace-bar{align-items:stretch;flex-direction:column}.workspace-controls{display:grid;grid-template-columns:1fr 1fr}.workspace-controls select{grid-column:1/-1;width:100%;max-width:none}.workspace-controls .btn{width:100%}}
@@ -321,7 +340,7 @@ th{color:#777A80}td{color:#344052;border-color:#ECE7DE}tr:hover td{background:#F
 <div class="layout">
 <aside class="sidebar"><div class="brand">KYN<span>EX</span></div><nav id="nav">
 <a class="active" data-page="dashboard" href="#dashboard">Visão geral</a>
-<div class="nav-group" id="desktopMovementsGroup"><button type="button" class="nav-group-toggle" data-nav-group="movements" aria-expanded="false">Movimentações <span>⌄</span></button><div class="nav-submenu"><a data-page="transactions" href="#transactions">Transações</a><a data-page="revenues" href="#revenues">Receitas</a><a data-page="purchases" href="#purchases">Compras</a></div></div><div class="nav-group" id="mobileMovementsGroup"><button type="button" class="nav-group-toggle" data-nav-group="mobilemovements" aria-expanded="false">Movimentações <span>⌄</span></button><div class="nav-submenu"><a data-page="purchases" href="#purchases">Compras</a><a data-page="transactions" href="#transactions">Transações</a><a data-page="revenues" href="#revenues">Receitas</a></div></div>
+<div class="nav-group" id="movementsGroup"><button type="button" class="nav-group-toggle" data-nav-group="movements" aria-expanded="false">Movimentações <span>⌄</span></button><div class="nav-submenu"><a data-page="transactions" href="#transactions">Transações</a><a data-page="revenues" href="#revenues">Receitas</a><a data-page="purchases" href="#purchases">Compras</a></div></div>
 <div class="nav-group"><button type="button" class="nav-group-toggle" data-nav-group="accounts" aria-expanded="false">Contas e cartões <span>⌄</span></button><div class="nav-submenu"><a data-page="accounts" href="#accounts">Contas</a><a data-page="cards" href="#cards">Cartões</a></div></div>
 <div class="nav-group"><button type="button" class="nav-group-toggle" data-nav-group="commitments" aria-expanded="false">Compromissos <span>⌄</span></button><div class="nav-submenu"><a data-page="bills" href="#bills">Contas a pagar</a><a data-page="receivables" href="#receivables">Valores a receber</a></div></div>
 <a data-page="loans" href="#loans">Empréstimos</a>
