@@ -248,9 +248,12 @@ th{color:#777A80}td{color:#344052;border-color:#ECE7DE}tr:hover td{background:#F
 @media(max-width:900px){.documents-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.documents-layout{grid-template-columns:1fr}}
 @media(max-width:700px){.sidebar{background:rgba(17,28,48,.97)!important;border-top:1px solid #35445A!important;box-shadow:0 -8px 26px #17243A25!important}.sidebar nav a{color:#B5BECA}.sidebar nav a.active{background:#30415A!important;color:#E8D9B5!important}.documents-header{flex-direction:column;gap:10px}.documents-header h2{font-size:23px}.documents-hero{min-height:0;padding:22px 20px}.documents-hero h3{font-size:20px}.documents-hero-mark{width:95px;height:110px;flex-basis:95px;transform:scale(.78);margin-right:-10px}.documents-kpis{gap:9px}.document-metric{padding:12px}.document-metric strong{font-size:21px}.documents-panel,.documents-history{padding:14px}.documents-footnote{align-items:flex-start;line-height:1.5}}
 @media(max-width:380px){.documents-hero-mark{display:none}.documents-types{gap:5px}.documents-types span{font-size:8px}}
+
+/* Fallback de inicialização: evita tela azul vazia caso o JavaScript não execute. */
+.entry-fallback{position:relative;z-index:2;width:min(430px,calc(100vw - 36px));padding:34px;border:1px solid #46546A;border-radius:20px;background:linear-gradient(145deg,#1D2B40,#111C30);box-shadow:0 28px 90px #08111F66;color:#F5F2EB}.entry-fallback h1{margin:18px 0 8px;color:#F5F2EB;font-size:25px}.entry-fallback .entry-subtitle{line-height:1.6}.entry-fallback .entry-status{margin-top:18px;font-size:11px;line-height:1.5;color:#AAB5C1}
 </style></head>
 <body>
-<div id="entryGate" class="entry-gate"></div>
+<div id="entryGate" class="entry-gate"><div class="entry-card entry-fallback"><div class="entry-brand">KYN<span>EX</span></div><p class="entry-kicker">SUA VIDA FINANCEIRA, NO CONTROLE</p><h1>Preparando seu acesso</h1><p class="entry-subtitle">A tela de autenticação não foi inicializada corretamente. Recarregue a página para tentar novamente.</p><button class="entry-submit" type="button" onclick="window.location.reload()">Recarregar KYNEX</button><p class="entry-status">Se o problema persistir, informe que a tela ficou nesta etapa de carregamento.</p></div><div class="entry-footer">KYNEX FINANCEIRO · ACESSO SEGURO</div></div>
 <div class="layout">
 <aside class="sidebar"><div class="brand">KYN<span>EX</span></div><nav id="nav">
 <a class="active" data-page="dashboard" href="#dashboard">Visão geral</a>
