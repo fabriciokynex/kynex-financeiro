@@ -334,7 +334,66 @@ th{color:#777A80}td{color:#344052;border-color:#ECE7DE}tr:hover td{background:#F
 
 /* Fallback de inicialização: evita tela azul vazia caso o JavaScript não execute. */
 .entry-fallback{position:relative;z-index:2;width:min(430px,calc(100vw - 36px));padding:34px;border:1px solid #46546A;border-radius:20px;background:linear-gradient(145deg,#1D2B40,#111C30);box-shadow:0 28px 90px #08111F66;color:#F5F2EB}.entry-fallback h1{margin:18px 0 8px;color:#F5F2EB;font-size:25px}.entry-fallback .entry-subtitle{line-height:1.6}.entry-fallback .entry-status{margin-top:18px;font-size:11px;line-height:1.5;color:#AAB5C1}
-</style></head>
+</style>
+<style id="kx-banco">
+/* KYNEX Banco — camada visual estilo banco digital (sobrepõe as anteriores; remover este bloco volta ao visual Midnight Platinum) */
+:root{color-scheme:light;--bg:#F3F4F6;--panel:#FFFFFF;--line:#E6E8EC;--text:#0F1115;--muted:#667085;--accent:#FF5A1F;--blue:#2563EB;--red:#D92D20;--kx-acc:#FF5A1F;--kx-accD:#E8470E;--kx-side:#0F1115;--kx-in:#0F8A46}
+html{background:#F3F4F6}body{background:#F3F4F6!important;color:#0F1115;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;-webkit-font-smoothing:antialiased}
+.sidebar{background:var(--kx-side)!important;border-right:0!important;box-shadow:none!important}
+.brand{color:#fff!important;font-family:"Inter Tight",Inter,sans-serif}.brand span{color:var(--kx-acc)!important}
+#nav a,.nav-group-toggle,.nav-submenu a{color:#A9ADB7!important}
+#nav a:hover,.nav-group-toggle:hover{background:#1B1E24!important;color:#fff!important}
+#nav a.active{background:#1F232A!important;border:0!important;color:#fff!important;box-shadow:inset 3px 0 var(--kx-acc)!important}
+.nav-submenu{background:#15171C!important;border-color:#24272E!important}
+.dash-head h2,h2,h3{color:#0F1115;font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+.eyebrow,.text-action{color:var(--kx-accD)!important}
+.card,.panel{background:#fff!important;border:1px solid #E6E8EC!important;border-radius:16px!important;box-shadow:0 1px 2px #0F11150A!important;color:#0F1115}
+.metric-card{background:#fff!important}
+.metric-card .value,.value{color:#0F1115!important;font-family:"Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.metric-icon.green{color:#0F8A46!important;background:#E7F5EC!important}.metric-icon.red{color:#E8470E!important;background:#FFEDE5!important}.metric-icon.blue{color:#2563EB!important;background:#E8EFFE!important}.metric-icon.violet{color:#7C3AED!important;background:#F1EAFE!important}
+.btn{background:#fff!important;border:1px solid #E6E8EC!important;color:#0F1115!important;border-radius:10px!important}.btn:hover{background:#F1F2F4!important}
+.primary,.btn.primary{background:var(--kx-acc)!important;border-color:var(--kx-acc)!important;color:#fff!important;box-shadow:none!important}.primary:hover,.btn.primary:hover{background:var(--kx-accD)!important}
+input,select,textarea{background:#F6F7F9!important;border:1px solid #E1E4E8!important;color:#0F1115!important;border-radius:10px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--kx-acc)!important;outline:2px solid #FF5A1F2B!important}
+th{color:#667085!important}td{color:#1F2430!important;border-color:#EEF0F2!important}tr:hover td{background:#F7F8FA!important}
+.category-track{background:#EEF0F2!important}.category-fill{background:var(--kx-acc)!important}
+.bar.income{background:#16A34A!important}.bar.expense{background:var(--kx-acc)!important}
+.cashflow-chart{background:repeating-linear-gradient(to bottom,transparent 0,transparent 44px,#EEF0F2 45px)!important;border-color:#E6E8EC!important}
+.recent-item,.bill-item{border-color:#EEF0F2!important}
+.transaction-symbol,.bill-symbol{background:#E7F5EC!important;color:#0F8A46!important;border-radius:12px!important}.transaction-symbol.out{background:#FFEDE5!important;color:#E8470E!important}
+.recent-amount{color:#0F8A46}.recent-amount.danger{color:#0F1115!important}
+.muted,.dash-head p,.panel-heading p{color:#667085!important}
+.notice{background:#FFF4EE!important;border-color:#FFD3BF!important;color:#9A3412!important}
+#toast{background:#0F1115!important;color:#fff!important;border:0!important;border-radius:12px!important}
+.workspace-bar{background:var(--kx-side)!important;border-color:#24272E!important}.workspace-kicker{color:#FF9A6B!important}.workspace-info strong{color:#fff!important}
+.entry-gate{background:#0F1115!important}.entry-card,.entry-fallback{background:#15171C!important;border-color:#24272E!important}.entry-brand span{color:var(--kx-acc)!important}.entry-kicker,.auth-nav-link{color:#FF9A6B!important}.entry-form input{background:#0B0C0F!important;border-color:#2A2E36!important;color:#fff!important}.entry-submit{background:var(--kx-acc)!important;color:#fff!important}
+.mobile-bottom-nav{background:#fff!important;border-top:1px solid #E6E8EC!important;box-shadow:0 -4px 20px #0F111512!important}
+.mobile-bottom-nav a,.mobile-bottom-nav button{color:#667085!important}
+.mobile-bottom-nav a.active,.mobile-bottom-nav button[aria-expanded="true"]{background:#FFEDE5!important;color:var(--kx-acc)!important;box-shadow:none!important}
+@media(max-width:700px){.sidebar{background:var(--kx-side)!important}.sidebar nav a.active{background:#1F232A!important;color:#fff!important}}
+/* cartão de saldo e atalhos */
+.kx-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin:0 0 18px}
+.kx-bal{background:var(--kx-acc);color:#fff;border-radius:20px;padding:24px;position:relative;overflow:hidden}
+.kx-bal::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:#ffffff17;pointer-events:none}
+.kx-bal .r1{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.kx-eye{border:0;background:#ffffff29;color:#fff;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.kx-num{font:800 clamp(34px,5.5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:10px 0 4px;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.kx-dl{font-size:14px;opacity:.92;position:relative;z-index:1}
+.kx-io{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;position:relative;z-index:1}
+.kx-io div{background:#00000024;border-radius:12px;padding:12px 14px}.kx-io small{display:block;font-size:12px;opacity:.88}.kx-io b{font:700 18px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.kx-qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.kx-qa button{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E6E8EC;border-radius:14px;min-height:64px;padding:0 14px;font-weight:600;color:#0F1115;cursor:pointer;text-align:left}
+.kx-qa button:hover{border-color:var(--kx-acc)}
+.kx-qa i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#FFEDE5;color:var(--kx-acc);flex:none}
+.kx-voz{display:inline-block;font-size:11px;font-weight:600;color:var(--kx-accD);background:#FFEDE5;border-radius:999px;padding:0 7px;margin-left:2px}
+body.kx-hide .value,body.kx-hide .kx-num,body.kx-hide .kx-io b,body.kx-hide .kx-dl,body.kx-hide .recent-amount,body.kx-hide .category-meta strong,body.kx-hide .bill-amount{filter:blur(9px);user-select:none}
+@media(max-width:900px){.kx-hero{grid-template-columns:minmax(0,1fr)}.kx-qa{grid-template-columns:repeat(4,minmax(0,1fr))}.kx-qa button{flex-direction:column;justify-content:center;gap:6px;min-height:84px;padding:8px 4px;font-size:12px;text-align:center}}
+.dash-filterbar,.dash-period{background:#fff!important;border:1px solid #E6E8EC!important;box-shadow:none!important}.dash-filter-label{color:#667085!important}.dash-period strong{color:#0F1115!important}
+.nav-group-toggle span{color:#6B7180!important}
+@media (prefers-reduced-motion:reduce){.kx-bal *{transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
 <body>
 <div id="entryGate" class="entry-gate"><div class="entry-card entry-fallback"><div class="entry-brand">KYN<span>EX</span></div><p class="entry-kicker">SUA VIDA FINANCEIRA, NO CONTROLE</p><h1>Preparando seu acesso</h1><p class="entry-subtitle">A tela de autenticação não foi inicializada corretamente. Recarregue a página para tentar novamente.</p><button class="entry-submit" type="button" onclick="window.location.reload()">Recarregar KYNEX</button><p class="entry-status">Se o problema persistir, informe que a tela ficou nesta etapa de carregamento.</p></div><div class="entry-footer">KYNEX FINANCEIRO · ACESSO SEGURO</div></div>
 <div class="layout">
@@ -630,7 +689,7 @@ function render(){
  const cats={};monthTx.filter(x=>x.type==='Despesa').forEach(x=>{const k=x.category||'Sem categoria';cats[k]=(cats[k]||0)+Number(x.amount||0)});const catRows=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6),catMax=Math.max(1,...catRows.map(x=>x[1]));
  document.getElementById('categoryChart').innerHTML=catRows.length?catRows.map(([name,val])=>'<div class="category-line"><div class="category-meta"><span>'+esc(name)+'</span><strong>'+money(val)+'</strong></div><div class="category-track"><div class="category-fill" style="width:'+val/catMax*100+'%"></div></div></div>').join(''):'<div class="dash-empty">Sem despesas cadastradas neste mês.</div>';
  const recent=[...db.transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
- document.getElementById('recent').innerHTML=recent.length?recent.map(x=>'<div class="recent-item"><div class="recent-left"><div class="transaction-symbol '+(x.type==='Despesa'?'out':'')+'">'+(x.type==='Despesa'?'↘':'↗')+'</div><div style="min-width:0"><div class="recent-desc">'+esc(x.description)+'</div><div class="recent-sub">'+esc(x.category||'Sem categoria')+' · '+esc(x.date||'')+'</div></div></div><div class="recent-amount '+(x.type==='Despesa'?'danger':'')+'">'+(x.type==='Despesa'?'-':'+')+' '+money(x.amount)+'</div></div>').join(''):'<div class="dash-empty">Nenhuma movimentação registrada ainda. Os lançamentos ficam na aba Transações.</div>';
+ document.getElementById('recent').innerHTML=recent.length?recent.map(x=>'<div class="recent-item"><div class="recent-left"><div class="transaction-symbol '+(x.type==='Despesa'?'out':'')+'">'+(x.type==='Despesa'?'↘':'↗')+'</div><div style="min-width:0"><div class="recent-desc">'+esc(x.description)+'</div><div class="recent-sub">'+esc(x.category||'Sem categoria')+' · '+esc(x.date||'')+(String(x.notes||'').indexOf('via assistente')===0?' <span class="kx-voz">Voz</span>':'')+'</div></div></div><div class="recent-amount '+(x.type==='Despesa'?'danger':'')+'">'+(x.type==='Despesa'?'-':'+')+' '+money(x.amount)+'</div></div>').join(''):'<div class="dash-empty">Nenhuma movimentação registrada ainda. Os lançamentos ficam na aba Transações.</div>';
  const bills=[...db.bills].filter(x=>x.status!=='paid').sort((a,b)=>(a.due||'').localeCompare(b.due||'')).slice(0,4);
  document.getElementById('upcomingBills').innerHTML=bills.length?bills.map(x=>'<div class="bill-item"><div class="bill-left"><div class="bill-symbol">▤</div><div style="min-width:0"><div class="bill-desc">'+esc(x.description)+'</div><div class="bill-sub">Vencimento: '+esc(x.due||'Não informado')+'</div></div></div><div style="text-align:right"><div class="bill-amount">'+money(x.amount)+'</div><div class="bill-status">Pendente</div></div></div>').join(''):'<div class="dash-empty">Nenhuma conta pendente cadastrada.</div>';
  document.getElementById('transactionRows').innerHTML=renderTransactionRows('Despesa');document.getElementById('revenueRows').innerHTML=renderTransactionRows('Receita');document.getElementById('accountRows').innerHTML=rows('accounts',['name','institution','balance']);document.getElementById('cardRows').innerHTML=renderCardRows();document.getElementById('billRows').innerHTML=db.bills.map(x=>'<tr><td>'+esc(x.description)+'</td><td>'+esc(x.category||'Conta')+(x.institution?' · '+esc(x.institution):'')+'</td><td>'+esc(x.due||'')+'</td><td>'+money(x.amount)+'</td><td>'+(x.status==='paid'?'Pago':'Pendente')+'</td><td>'+(x.status==='paid'?'Concluída':'<button class="btn primary" onclick="markBillPaid(\''+x.id+'\')">Pagar</button>')+' <button class="btn danger" onclick="removeItem(\'bills\',\''+x.id+'\')">Excluir</button></td></tr>').join('')||'<tr><td colspan="6" class="empty">Nenhuma conta cadastrada.</td></tr>'
@@ -1031,4 +1090,47 @@ async function manageFinancialWorkspace(){
  financialWorkspaces=financialWorkspaces.map(w=>w.id===activeFinancialWorkspace.id?activeFinancialWorkspace:w);renderWorkspaceBar();toast("Painel atualizado.");
 }
 
-</script></body></html>
+</script>
+<script>
+/* KYNEX Banco — cartão de saldo, atalhos rápidos e ocultar valores (não altera dados) */
+(function(){
+ const IC={eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',off:'<path d="m3 3 18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/>',down:'<path d="M17 7 7 17M16 17H7V8"/>',up:'<path d="M7 17 17 7M8 7h9v9"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'};
+ const svg=(n,s)=>'<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
+ let hide=false;try{hide=localStorage.getItem('kx.hide')==='1'}catch(e){}
+ function build(){
+  const dash=document.getElementById('dashboard'),head=dash&&dash.querySelector('.dash-head');
+  if(!dash||document.getElementById('kxHero'))return;
+  const el=document.createElement('div');el.className='kx-hero';el.id='kxHero';
+  el.innerHTML='<div class="kx-bal"><div class="r1"><span id="kxLab">Resultado do mês</span><button type="button" class="kx-eye" id="kxEye"></button></div><div class="kx-num" id="kxNum">R$ 0,00</div><div class="kx-dl" id="kxDl"></div><div class="kx-io"><div><small>Entradas</small><b id="kxIn">R$ 0,00</b></div><div><small>Saídas</small><b id="kxOut">R$ 0,00</b></div></div></div>'+
+   '<div class="kx-qa"><button type="button" data-kx="purchases"><i>'+svg('down')+'</i>Saída</button><button type="button" data-kx="revenues"><i>'+svg('up')+'</i>Entrada</button><button type="button" data-kx="bills"><i>'+svg('cal')+'</i>Conta</button><button type="button" data-kx="goals"><i>'+svg('target')+'</i>Meta</button></div>';
+  if(head)head.after(el);else dash.prepend(el);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-kx]');if(b&&typeof navigateToPage==='function')navigateToPage(b.dataset.kx)});
+  document.getElementById('kxEye').onclick=()=>{hide=!hide;try{localStorage.setItem('kx.hide',hide?'1':'0')}catch(e){}apply()};
+ }
+ function apply(){
+  document.body.classList.toggle('kx-hide',hide);
+  const eye=document.getElementById('kxEye');if(eye){eye.innerHTML=svg(hide?'off':'eye');eye.setAttribute('aria-label',hide?'Mostrar valores':'Esconder valores')}
+ }
+ function fill(){
+  build();apply();
+  const t=id=>(document.getElementById(id)||{}).textContent||'';
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set('kxNum',t('balance'));set('kxIn',t('income'));set('kxOut',t('expenses'));
+  const mes=t('dashMonth');set('kxLab',mes?'Resultado de '+mes.split(' ')[0].toLowerCase():'Resultado do mês');
+  try{
+   const m=document.getElementById('dashboardMonthFilter'),y=document.getElementById('dashboardYearFilter');
+   if(m&&y&&typeof db!=='undefined'&&Array.isArray(db.transactions)){
+    const cur=new Date(+y.value,+m.value-1,1),prev=new Date(cur.getFullYear(),cur.getMonth()-1,1);
+    const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    const res=k=>db.transactions.filter(x=>(x.date||'').slice(0,7)===k).reduce((a,x)=>a+(x.type==='Receita'?1:x.type==='Despesa'?-1:0)*Number(x.amount||0),0);
+    const has=k=>db.transactions.some(x=>(x.date||'').slice(0,7)===k);
+    const pk=key(prev),d=res(key(cur))-res(pk),nome=prev.toLocaleDateString('pt-BR',{month:'long'});
+    set('kxDl',has(pk)?(d>=0?'+ ':'− ')+money(Math.abs(d))+' em relação a '+nome:'Sem lançamentos em '+nome+' para comparar');
+   }
+  }catch(e){}
+ }
+ if(typeof render==='function'){const orig=render;render=function(){const r=orig.apply(this,arguments);try{fill()}catch(e){}return r}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
+})();
+</script>
+</body></html>
