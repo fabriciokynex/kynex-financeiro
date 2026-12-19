@@ -40,6 +40,7 @@
   const b=$('kxEye');if(b){b.innerHTML=svg(hide?'off':'eye');b.setAttribute('aria-label',hide?'Mostrar valores':'Esconder valores')}
  }
  function set(id,v){const x=$(id);if(x)x.textContent=v}
+ function valor(id,v){const x=$(id);if(!x)return;const t=R(v),m=t.match(/^(-?)\s*R\$\s*(.*)$/);if(!m){x.textContent=t;return}x.innerHTML=(m[1]?'<span class="kx-sg">−</span>':'')+'<span class="kx-cur">R$</span>'+e(m[2]).replace(/,(\d\d)$/,'<span class="kx-cents">,$1</span>')}
 
  function preencher(){
   build();aplicarOlho();
@@ -50,13 +51,13 @@
   const temReceita=tx.some(t=>t.type==='Receita');
   const nome=mesNome(P.key);
   if(temReceita){
-   set('kxLab','Resultado de '+nome);set('kxNum',R(ent-sai));
+   set('kxLab','Resultado de '+nome);valor('kxNum',ent-sai);
    set('kxL1','Entradas');set('kxV1',R(ent));set('kxL2','Saídas');set('kxV2',R(sai));
    const d=(ent-sai)-(entA-saiA);
    set('kxDl',ant.length?(d>=0?'+ ':'− ')+R(Math.abs(d))+' em relação a '+mesNome(P.prev):'Sem lançamentos em '+mesNome(P.prev)+' para comparar');
   }else{
    const vencido=soma(mes.filter(t=>t.type==='Despesa'&&(t.date||'')<=P.hoje));
-   set('kxLab','Gastos de '+nome);set('kxNum',R(sai));
+   set('kxLab','Gastos de '+nome);valor('kxNum',sai);
    set('kxL1','Já vencido');set('kxV1',R(vencido));set('kxL2','A vencer no mês');set('kxV2',R(sai-vencido));
    const d=sai-saiA;
    set('kxDl',ant.length?(Math.abs(d)<0.005?'Igual a '+mesNome(P.prev):(d>0?'+ ':'− ')+R(Math.abs(d))+(d>0?' a mais':' a menos')+' que em '+mesNome(P.prev)):'Sem gastos em '+mesNome(P.prev)+' para comparar');
