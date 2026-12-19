@@ -41,8 +41,16 @@
  }
  function set(id,v){const x=$(id);if(x)x.textContent=v}
 
+ /* cor da conta: azul royal para o painel dele, fúcsia para o da noiva */
+ function tema(){
+  const w=typeof activeFinancialWorkspace!=='undefined'&&activeFinancialWorkspace;if(!w)return;
+  const t=w.id==='edac32a6-c5f8-4e8f-ac1a-555b131e7c9c'||/noiva/i.test(w.name||'')?'fucsia':'azul';
+  if(document.body.dataset.tema!==t){document.body.dataset.tema=t;try{localStorage.setItem('kx.tema',t)}catch(_){}
+   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0F1115')}
+ }
+ try{const t=localStorage.getItem('kx.tema');if(t)document.body.dataset.tema=t}catch(_){}
  function preencher(){
-  build();aplicarOlho();
+  tema();build();aplicarOlho();
   const P=periodo(),tx=TX(),noMes=k=>tx.filter(t=>(t.date||'').slice(0,7)===k);
   const mes=noMes(P.key),ant=noMes(P.prev);
   const ent=soma(mes.filter(t=>t.type==='Receita')),sai=soma(mes.filter(t=>t.type==='Despesa'));
