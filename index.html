@@ -426,6 +426,32 @@ body.kx-hide .value,body.kx-hide .kx-num,body.kx-hide .kx-io b,body.kx-hide .kx-
 body.kx-hide .kx-m,body.kx-hide .kx-col span{filter:blur(8px)}
 @media(max-width:1100px){.kx-row2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.kx-fh,.kx-fr{grid-template-columns:minmax(0,1fr) 6.2em 6.2em;gap:8px}.kx-fr .kx-m{font-size:13px}.kx-col span{font-size:10px}}
+/* Início limpo, estilo banco */
+#dashboard.kx-limpo{max-width:1120px}
+.kx-limpo .dash-kpis,.kx-limpo .dash-main-grid,#dashboard [hidden]{display:none!important}
+.kx-periodo select{min-width:9.5em}.kx-periodo select:last-child{min-width:6em}
+.kx-limpo .dash-head{flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.kx-limpo .dash-head .eyebrow,.kx-limpo .dash-head>div>p{display:none}
+.kx-limpo .dash-head h2{font-size:28px;margin:0}
+.kx-limpo .dash-head>div:first-child{margin-right:auto}
+.kx-periodo{background:transparent!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;display:flex!important;gap:8px;align-items:center}
+.kx-periodo .dash-filter-label,.kx-periodo strong{display:none!important}
+.kx-periodo select{min-height:40px;border-radius:999px!important;padding:0 14px!important;background:#fff!important;font-weight:600}
+.kx-limpo #refreshDashboardBtn{border-radius:999px!important;min-height:40px}
+.kx-limpo .kx-hero{grid-template-columns:minmax(0,1fr);gap:18px}
+.kx-limpo .kx-bal{padding:28px}
+.kx-limpo .kx-qa{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.kx-limpo .kx-qa::-webkit-scrollbar{display:none}
+.kx-limpo .kx-qa button{flex:1 0 92px;flex-direction:column;justify-content:flex-start;gap:8px;background:none;border:0;min-height:0;padding:4px 0;font-size:13px;font-weight:500;text-align:center}
+.kx-limpo .kx-qa i{width:60px;height:60px;background:#fff;border:1px solid #E6E8EC;color:#0F1115}
+.kx-limpo .kx-qa button:hover i{border-color:var(--kx-acc);color:var(--kx-acc)}
+.kx-limpo .dash-bottom-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.kx-ov{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid #EEF0F2;padding:14px 0;text-align:left;cursor:pointer;color:#0F1115;font:inherit}
+.kx-ov:first-of-type{border-top:0}.kx-ov b{display:block;font-size:14px}.kx-ov small{display:block;font-size:12px;color:#667085}
+.kx-ov .kx-m{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kx-ov:hover b{color:var(--kx-accD)}
+@media(max-width:900px){.kx-limpo .dash-bottom-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kx-limpo .dash-head h2{font-size:24px}.kx-periodo{width:100%}.kx-periodo select{flex:1}.kx-limpo .kx-qa button{flex:0 0 76px;font-size:12px}.kx-limpo .kx-qa i{width:54px;height:54px}}
 @media (prefers-reduced-motion:reduce){.kx-bal *{transition:none!important}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
@@ -1155,9 +1181,9 @@ async function manageFinancialWorkspace(){
   const dash=$('dashboard');if(!dash||$('kxHero'))return;
   const el=document.createElement('div');el.className='kx-hero';el.id='kxHero';
   el.innerHTML='<div class="kx-bal"><div class="r1"><span id="kxLab">Resumo do mês</span><button type="button" class="kx-eye" id="kxEye"></button></div><div class="kx-num" id="kxNum">R$ 0,00</div><div class="kx-dl" id="kxDl"></div><div class="kx-io"><div><small id="kxL1">Entradas</small><b id="kxV1">R$ 0,00</b></div><div><small id="kxL2">Saídas</small><b id="kxV2">R$ 0,00</b></div></div></div>'+
-   '<div class="kx-qa"><button type="button" data-kx="purchases"><i>'+svg('bag')+'</i>Compra</button><button type="button" data-kx="revenues"><i>'+svg('up')+'</i>Entrada</button><button type="button" data-kx="bills"><i>'+svg('cal')+'</i>Conta</button><button type="button" data-kx="goals"><i>'+svg('target')+'</i>Meta</button></div>';
-  const filtro=dash.querySelector('.dash-filterbar'),head=dash.querySelector('.dash-head');
-  if(filtro){filtro.after(el);if(head)head.after(filtro)}else if(head)head.after(el);else dash.prepend(el);
+   '<div class="kx-qa" role="list"><button type="button" data-kx="purchases"><i>'+svg('bag',22)+'</i>Nova compra</button><button type="button" data-kx="cards"><i>'+svg('card',22)+'</i>Cartões</button><button type="button" data-kx="receivables"><i>'+svg('down',22)+'</i>A receber</button><button type="button" data-kx="loans"><i>'+svg('cal',22)+'</i>Empréstimos</button><button type="button" data-kx="goals"><i>'+svg('target',22)+'</i>Metas</button><button type="button" data-kx="revenues"><i>'+svg('up',22)+'</i>Entrada</button></div>';
+  const filtro=dash.querySelector('.dash-filterbar'),head=dash.querySelector('.dash-head');const h2=head&&head.querySelector('h2');if(h2)h2.textContent='Início';
+  if(head){head.after(el);if(filtro){filtro.classList.add('kx-periodo');head.appendChild(filtro)}}else dash.prepend(el);
   const extra=document.createElement('div');extra.className='kx-row2';extra.id='kxExtra';
   extra.innerHTML='<div class="card kx-panel" id="kxFaturas"></div><div class="card kx-panel" id="kxFuturo"></div>';
   el.after(extra);
@@ -1192,7 +1218,7 @@ async function manageFinancialWorkspace(){
    set('kxDl',ant.length?(Math.abs(d)<0.005?'Igual a '+mesNome(P.prev):(d>0?'+ ':'− ')+R(Math.abs(d))+(d>0?' a mais':' a menos')+' que em '+mesNome(P.prev)):'Sem gastos em '+mesNome(P.prev)+' para comparar');
   }
   nomePainel();
-  faturas(P);futuro(P);limparKpis(temReceita);
+  faturas(P);futuro(P);limpar();outros();
  }
 
  /* ---------- faturas por cartão ---------- */
@@ -1209,7 +1235,7 @@ async function manageFinancialWorkspace(){
    return{c,lim,mes,prox,fut};
   }).filter(r=>r.mes||r.prox||r.fut).sort((a,b)=>b.mes-a.mes||b.prox-a.prox);
   const total=linhas.reduce((s,r)=>s+r.mes,0);
-  box.innerHTML='<div class="kx-ph"><div><h3>Faturas por cartão</h3><p class="muted">'+(linhas.length?'Total de '+mesNome(P.key)+': <b class="kx-m">'+R(total)+'</b>':'Parcelas lançadas nos cartões aparecem aqui')+'</p></div><button type="button" class="kx-lnk" data-kx="cards">Ver cartões →</button></div>'+
+  box.innerHTML='<div class="kx-ph"><div><h3>Faturas por cartão</h3><p class="muted">'+(linhas.length?'Total de '+mesNome(P.key)+': <b class="kx-m">'+R(total)+'</b>':'Parcelas lançadas nos cartões aparecem aqui')+(($('dashboardAvailableLimit')||{}).textContent?'<br>Limite disponível: <b class="kx-m">'+e($('dashboardAvailableLimit').textContent)+'</b> de <span class="kx-m">'+e(($('dashboardTotalLimit')||{}).textContent||'')+'</span>':'')+'</p></div><button type="button" class="kx-lnk" data-kx="cards">Ver cartões →</button></div>'+
    (linhas.length?'<div class="kx-fat"><div class="kx-fh"><span>Cartão</span><span>'+e(mesNome(P.key,1))+'</span><span>'+e(mesNome(P.next,1))+'</span></div>'+linhas.map(r=>{
      const pct=r.lim>0?Math.min(100,r.fut/r.lim*100):0;
      return '<div class="kx-fr"><div class="kx-fn"><b>'+e(nomeCartao(r.c))+'</b><small>'+(r.c.dueDay?'Vence dia '+e(r.c.dueDay)+' · ':'')+(r.lim>0?Math.round(pct)+'% do limite comprometido':'sem limite cadastrado')+'</small>'+(r.lim>0?'<i class="kx-bar"><i style="width:'+pct.toFixed(1)+'%" class="'+(pct>=80?'alto':'')+'"></i></i>':'')+'</div><span class="kx-m">'+R(r.mes)+'</span><span class="kx-m muted">'+R(r.prox)+'</span></div>'}).join('')+'</div>'
@@ -1230,26 +1256,36 @@ async function manageFinancialWorkspace(){
    '<div class="kx-cols">'+v.map(x=>'<div class="kx-col"><span class="kx-m">'+(x.v?R(x.v).replace(/,\d\d$/,''):'—')+'</span><i style="height:'+(x.v?Math.max(4,x.v/max*100):0)+'%"></i><small>'+e(mesNome(x.k,1))+'</small></div>').join('')+'</div>';
  }
 
- /* ---------- indicadores sem dado ---------- */
- function limparKpis(temReceita){
-  const card=id=>{const x=$(id);return x&&x.closest('.metric-card')};
-  const s=card('savingRate');if(s)s.hidden=!temReceita;
-  const i=card('income');if(i)i.hidden=!temReceita;
-  const b=card('balance');if(b)b.hidden=!temReceita;
+ /* ---------- Início limpo, estilo banco ---------- */
+ function limpar(){
+  const dash=$('dashboard');if(!dash)return;
+  dash.classList.add('kx-limpo');
+  dash.querySelectorAll('.dash-kpis,.dash-main-grid').forEach(x=>x.hidden=true);
+  const ub=$('upcomingBills'),pb=ub&&ub.closest('.panel,.card');
+  const temConta=typeof db!=='undefined'&&Array.isArray(db.bills)&&db.bills.some(b=>b.status!=='paid');
+  if(pb)pb.hidden=!temConta;
+ }
+ function outros(){
+  const rc=$('recent'),pr=rc&&rc.closest('.panel,.card'),grid=pr&&pr.parentElement;if(!grid)return;
+  let box=$('kxOutros');
+  if(!box){box=document.createElement('div');box.className='card kx-panel';box.id='kxOutros';grid.insertBefore(box,pr.nextSibling);
+   box.addEventListener('click',ev=>{const b=ev.target.closest('[data-kx]');if(b&&typeof navigateToPage==='function')navigateToPage(b.dataset.kx)})}
+  const t=id=>(($(id)||{}).textContent||'').trim();
+  const itens=[['receivables','A receber','openReceivables','Saldo pendente de terceiros'],['loans','Empréstimos','dashboardLoansDebt',t('dashboardLoansPending')],['financing','Financiamentos','dashboardFinancingDebt',t('dashboardFinancingPending')]];
+  box.innerHTML='<div class="kx-ph"><div><h3>Outros valores</h3><p class="muted">O que entra e o que ainda falta pagar fora dos cartões</p></div></div>'+itens.map(([pg,nome,id,sub])=>'<button type="button" class="kx-ov" data-kx="'+pg+'"><span><b>'+nome+'</b><small>'+e(sub||'')+'</small></span><span class="kx-m">'+e(t(id)||'R$ 0,00')+'</span></button>').join('');
  }
 
  /* ---------- menu pelo uso real ---------- */
  function navSimples(){
   const nav=$('nav');if(!nav||nav.dataset.kx)return;nav.dataset.kx='1';
   const a=p=>nav.querySelector('a[data-page="'+p+'"]'),frag=document.createDocumentFragment();
-  const rot={receivables:'A receber',accounts:'Contas bancárias',transactions:'Transações (extrato)'};
+  const rot={dashboard:'Início',receivables:'A receber',transactions:'Extrato'};
   ['dashboard','purchases','cards','receivables','loans','financing','goals'].forEach(p=>{const el=a(p);if(el){if(rot[p])el.textContent=rot[p];frag.appendChild(el)}});
   const g=document.createElement('div');g.className='nav-group';g.id='kxMais';
   g.innerHTML='<button type="button" class="nav-group-toggle" data-nav-group="mais" aria-expanded="false">Mais <span>⌄</span></button><div class="nav-submenu"></div>';
   const sub=g.querySelector('.nav-submenu');
-  ['transactions','revenues','bills','accounts','budgets','investments','reports','documents'].forEach(p=>{const el=a(p);if(el){if(rot[p])el.textContent=rot[p];sub.appendChild(el)}});
+  ['transactions','revenues','bills','reports'].forEach(p=>{const el=a(p);if(el){if(rot[p])el.textContent=rot[p];sub.appendChild(el)}});
   const cfg=a('settings');
-  nav.querySelectorAll('a[data-page]').forEach(el=>{if(el!==cfg)sub.appendChild(el)});
   frag.appendChild(g);if(cfg)frag.appendChild(cfg);
   nav.innerHTML='';nav.appendChild(frag);
   const brand=document.querySelector('.sidebar .brand');
