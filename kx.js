@@ -227,7 +227,7 @@
     if(error)throw error;
     const nuvem=(data||[]).map(x=>fromRemote(t,x)),ids=new Set(nuvem.map(x=>x.id)),antes=lerS(t),m=new Map();
     for(const it of nuvem)m.set(it.id,it);
-    for(const it of db[t])if(ids.has(it.id)||!antes.has(it.id))m.set(it.id,it);
+    for(const it of db[t])if(!ids.has(it.id)&&!antes.has(it.id))m.set(it.id,it); // o que já está na nuvem vale a versão da nuvem (o bot pode ter alterado)
     db[t]=[...m.values()];localStorage.setItem(keys[t],JSON.stringify(db[t]));gravarS(t,ids);
    }
    inv.ws=null;carregarFaturas();
