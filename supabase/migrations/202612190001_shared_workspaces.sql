@@ -99,3 +99,5 @@ grant execute on function public.create_workspace_invite(uuid) to authenticated;
 grant execute on function public.accept_workspace_invite(text) to authenticated;
 grant execute on function public.can_access_financial_workspace(uuid) to authenticated;
 grant execute on function public.financial_workspace_owner(uuid) to authenticated;
+grant select, delete on public.financial_workspace_members to authenticated;
+grant select on public.financial_workspace_invites to authenticated;

@@ -163,3 +163,24 @@ body.kx-noscroll{overflow:hidden}
 .kx-cpv{text-align:right;display:grid;justify-items:end;gap:2px}.kx-cpv b{font-size:15px;white-space:nowrap}.kx-cpv small{font-size:12px;color:#667085}
 .kx-rm{color:#98A2B3!important;font-weight:500!important;font-size:12px!important;min-height:28px!important}.kx-rm:hover{color:#D92D20!important}
 @media(max-width:600px){#kxBuscaC{max-width:none;width:100%}.kx-cp{grid-template-columns:minmax(0,1fr) auto}.kx-cp .transaction-symbol{display:none}}
+/* Menu: um único item ativo, sem os verdes das camadas antigas (inclui destaque preso pelo endereço #dashboard) */
+#nav a[href]:not(#kxA):not(#kxB),#nav .nav-group-toggle:not(#kxA):not(#kxB){background:transparent!important;border:0!important;box-shadow:none!important;color:#A9ADB7!important}
+#nav a[href]:not(#kxA):not(#kxB):hover,#nav .nav-group-toggle:not(#kxA):not(#kxB):hover{background:#1B1E24!important;color:#fff!important}
+#nav a.active[href]:not(#kxA):not(#kxB){background:#1F232A!important;color:#fff!important;box-shadow:inset 3px 0 #FF5A1F!important}
+#nav .nav-group.has-active>.nav-group-toggle:not(#kxA):not(#kxB){color:#fff!important}
+#nav .nav-submenu:not(#kxA){background:transparent!important;border:0!important}
+#nav a[href]:focus-visible,#nav .nav-group-toggle:focus-visible{outline:2px solid #FF5A1F!important;outline-offset:-2px}
+/* Restos de verde em outras telas */
+.loans-dashboard:after{display:none!important}
+.loan-dash-icon,.loan-metric-icon{background:#FFEDE5!important;color:#E8470E!important;border-color:#FFD3BF!important}
+.loan-view-link,.loan-view-link:hover{color:#E8470E!important}
+.loan-metric:hover,.receivable-kpi:hover{border-color:#FF5A1F!important}
+.loan-metric-main{background:#fff!important;border-color:#E6E8EC!important}
+.loan-metric-main .value{color:#0F1115!important}
+.green-bg{background:#E7F5EC!important}
+a:not(.btn):not([data-page]){color:#E8470E}
+/* Extrato mensal sem o dourado antigo */
+.monthly-statement h3,.monthly-statement h4,.monthly-statement .statement-section>strong,.monthly-statement .eyebrow{color:#667085!important}
+.statement-kpi{background:#F7F8FA!important;border-color:#E6E8EC!important}
+.statement-table th,.statement-table thead td{background:#F7F8FA!important;color:#667085!important}
+.statement-sheet{border-color:#E6E8EC!important}
