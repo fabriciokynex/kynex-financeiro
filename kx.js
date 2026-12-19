@@ -327,7 +327,87 @@
  });
  new MutationObserver(()=>{const f=document.querySelector('#purchaseForm form');if(f&&f.elements.cardId&&!f.dataset.kx){f.dataset.kx='1';f.elements.cardId.dispatchEvent(new Event('change',{bubbles:true}))}}).observe(document.body,{childList:true,subtree:true});
  try{corrigirSync()}catch(err){console.error('kx sync',err)}
+
+ /* ---------- Assistente com IA dentro do painel (mesmo cérebro do bot do Telegram) ---------- */
+ function assistente(){
+  if($('kxIA')||typeof supabaseClient==='undefined')return;
+  const URL_IA=SUPABASE_URL+'/functions/v1/assistente?chat=1';
+  const ico={ia:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg>',
+   mic:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+   foto:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+   env:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
+  const fab=document.createElement('button');fab.id='kxIAbtn';fab.type='button';fab.className='kx-fab';fab.setAttribute('aria-label','Abrir assistente');fab.innerHTML=ico.ia;
+  const box=document.createElement('section');box.id='kxIA';box.className='kx-ia';box.hidden=true;box.setAttribute('aria-label','Assistente Kynex');
+  box.innerHTML='<header class="kx-ia-h"><span class="kx-ia-logo">'+ico.ia+'</span><div><b>Assistente Kynex</b><small>Lance, pergunte ou mande um comprovante</small></div><button type="button" class="kx-x" data-f aria-label="Fechar">×</button></header>'+
+   '<div class="kx-ia-m" id="kxIAm" aria-live="polite"></div>'+
+   '<div class="kx-ia-s" id="kxIAs"></div>'+
+   '<form class="kx-ia-f" id="kxIAf"><button type="button" class="kx-ia-b" data-foto aria-label="Enviar comprovante">'+ico.foto+'</button><input type="file" accept="image/*,application/pdf" hidden data-arq>'+
+   '<textarea rows="1" placeholder="Escreva ou grave um áudio…" aria-label="Mensagem"></textarea>'+
+   '<button type="button" class="kx-ia-b" data-mic aria-label="Gravar áudio">'+ico.mic+'</button><button class="kx-ia-b kx-ia-env" aria-label="Enviar">'+ico.env+'</button></form>';
+  document.body.appendChild(fab);document.body.appendChild(box);
+  const M=box.querySelector('#kxIAm'),S=box.querySelector('#kxIAs'),F=box.querySelector('#kxIAf'),T=F.querySelector('textarea'),A=F.querySelector('[data-arq]'),MIC=F.querySelector('[data-mic]');
+  const limpo=h=>String(h||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&lt;(\/?)(b|i|code)&gt;/g,'<$1$2>').replace(/&amp;(lt|gt|amp);/g,'&$1;').replace(/\n/g,'<br>');
+  const rolar=()=>{M.scrollTop=M.scrollHeight};
+  function bolha(quem,html){const d=document.createElement('div');d.className='kx-ia-msg '+quem;d.innerHTML='<div class="kx-ia-txt">'+html+'</div>';M.appendChild(d);rolar();return d}
+  function botoes(d,bs){const old=d.querySelector('.kx-ia-bt');if(old)old.remove();if(!bs||!bs.length)return;const w=document.createElement('div');w.className='kx-ia-bt';
+   bs.flat().forEach(b=>{const x=document.createElement('button');x.type='button';x.textContent=b.text;x.onclick=()=>clicar(d,b.callback_data);w.appendChild(x)});d.appendChild(w);rolar()}
+  function digitando(){return bolha('bot pensando','<span class="kx-dots"><i></i><i></i><i></i></span>')}
+  async function chamar(corpo){
+   const s=(await supabaseClient.auth.getSession()).data.session;
+   if(!s||!activeFinancialWorkspace)throw new Error('Entre no painel para usar o assistente.');
+   const r=await fetch(URL_IA,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+s.access_token},body:JSON.stringify({...corpo,workspace_id:activeFinancialWorkspace.id})});
+   const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.erro||'Não consegui falar com o assistente agora.');return j}
+  async function atualizar(j){if(j.mudou){try{await loadCloud()}catch(e){console.error('kx ia',e)}}}
+  let ocupado=false;
+  async function enviar(corpo,mostrar){
+   if(ocupado)return;ocupado=true;S.hidden=true;
+   if(mostrar)bolha('eu',limpo(mostrar));const t=digitando();
+   try{const j=await chamar(corpo);t.remove();
+    if(j.ouvi)bolha('eu','🎙️ <i>'+limpo(j.ouvi)+'</i>');
+    const d=bolha('bot',limpo(j.html||'Pronto.'));botoes(d,j.botoes);await atualizar(j)}
+   catch(e){t.remove();bolha('bot erro',limpo(e.message))}
+   finally{ocupado=false}}
+  async function clicar(d,dado){
+   if(ocupado)return;ocupado=true;d.classList.add('carregando');
+   try{const j=await chamar({tipo:'botao',dado});if(j.alerta)toast(j.alerta);
+    if(j.html){d.querySelector('.kx-ia-txt').innerHTML=limpo(j.html);botoes(d,j.botoes)}await atualizar(j)}
+   catch(e){toast(e.message)}finally{ocupado=false;d.classList.remove('carregando')}}
+  const SUG=['Quanto gastei esse mês?','Faturas','Quem me deve?','Compras parceladas','Posso gastar mais este mês?'];
+  S.innerHTML=SUG.map(s=>'<button type="button">'+s+'</button>').join('');
+  S.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)enviar({tipo:'texto',texto:b.textContent},b.textContent)});
+  bolha('bot','Oi! 👋 Escreva do seu jeito, por exemplo <i>torrei 80 no uber ontem no nubank</i>, <i>quanto foi com comida no mês passado?</i> ou <i>paguei a fatura do bb</i>. Também dá para gravar um áudio ou mandar a foto de um comprovante.');
+  const abrir=()=>{box.hidden=false;fab.classList.add('aberto');document.body.classList.add('kx-ia-on');setTimeout(()=>{if(matchMedia('(min-width:701px)').matches)T.focus()},50)};
+  const fechar=()=>{box.hidden=true;fab.classList.remove('aberto');document.body.classList.remove('kx-ia-on')};
+  fab.onclick=()=>box.hidden?abrir():fechar();box.querySelector('[data-f]').onclick=fechar;
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!box.hidden)fechar()});
+  const ajustar=()=>{T.style.height='40px';if(T.value)T.style.height=Math.min(Math.max(T.scrollHeight,40),120)+'px'};T.addEventListener('input',ajustar);
+  T.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();F.requestSubmit()}});
+  F.addEventListener('submit',ev=>{ev.preventDefault();const t=T.value.trim();if(!t)return;T.value='';ajustar();enviar({tipo:'texto',texto:t},t)});
+  // comprovante: reduz a foto antes de mandar
+  F.querySelector('[data-foto]').onclick=()=>A.click();
+  A.onchange=async()=>{const f=A.files[0];A.value='';if(!f)return;const legenda=T.value.trim();T.value='';ajustar();
+   try{let base64,mime=f.type||'image/jpeg';
+    if(mime==='application/pdf'){if(f.size>8e6)return toast('PDF muito grande.');base64=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=er;r.readAsDataURL(f)})}
+    else{const img=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);base64=c.toDataURL('image/jpeg',.82).split(',')[1];mime='image/jpeg'}
+    enviar({tipo:'foto',base64,mime,legenda},'🧾 Comprovante'+(legenda?' · '+legenda:''))}catch(e){toast('Não consegui abrir essa imagem.')}};
+  // áudio: grava no navegador e a IA transcreve
+  let rec=null,partes=[];
+  MIC.onclick=async()=>{
+   if(rec&&rec.state==='recording'){rec.stop();return}
+   if(!navigator.mediaDevices||typeof MediaRecorder==='undefined')return toast('Gravação não disponível aqui. Use o microfone do teclado.');
+   try{const st=await navigator.mediaDevices.getUserMedia({audio:true});partes=[];
+    const tipo=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+    rec=new MediaRecorder(st,tipo?{mimeType:tipo}:undefined);
+    rec.ondataavailable=e=>{if(e.data.size)partes.push(e.data)};
+    rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());MIC.classList.remove('gravando');MIC.setAttribute('aria-label','Gravar áudio');
+     const b=new Blob(partes,{type:(rec.mimeType||'audio/webm').split(';')[0]});if(b.size<1500)return toast('Áudio muito curto.');
+     const base64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+     enviar({tipo:'audio',base64,mime:b.type})};
+    rec.start();MIC.classList.add('gravando');MIC.setAttribute('aria-label','Parar e enviar');setTimeout(()=>{if(rec&&rec.state==='recording')rec.stop()},60000)}
+   catch(e){toast('Permita o uso do microfone para gravar.')}};
+ }
  try{navSimples();configAbas();compraRapida()}catch(err){console.error('kx',err)}
+ try{assistente()}catch(err){console.error('kx ia',err)}
  if(typeof render==='function'){const orig=render;render=function(){const r=orig.apply(this,arguments);try{preencher()}catch(err){console.error('kx',err)}return r}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{try{preencher()}catch(err){console.error('kx',err)}});else try{preencher()}catch(err){console.error('kx',err)}
 })();
