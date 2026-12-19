@@ -1,3 +1,4 @@
+@charset "utf-8";
 /* KYNEX Banco — camada visual estilo banco digital (sobrepõe as anteriores; remover este bloco volta ao visual Midnight Platinum) */
 :root{color-scheme:light;--bg:#F3F4F6;--panel:#FFFFFF;--line:#E6E8EC;--text:#0F1115;--muted:#667085;--accent:#FF5A1F;--blue:#2563EB;--red:#D92D20;--kx-acc:#FF5A1F;--kx-accD:#E8470E;--kx-side:#0F1115;--kx-in:#0F8A46}
 html{background:#F3F4F6}body{background:#F3F4F6!important;color:#0F1115;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;-webkit-font-smoothing:antialiased}
