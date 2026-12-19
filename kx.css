@@ -185,3 +185,8 @@ a:not(.btn):not([data-page]){color:#E8470E}
 .statement-kpi{background:#F7F8FA!important;border-color:#E6E8EC!important}
 .statement-table th,.statement-table thead td{background:#F7F8FA!important;color:#667085!important}
 .statement-sheet{border-color:#E6E8EC!important}
+/* Tela de login sem brilho verde */
+.entry-gate{background:#0F1115!important;background-image:none!important}
+.entry-gate:before,.entry-gate:after{display:none!important}
+.entry-submit{box-shadow:0 8px 24px #FF5A1F33!important}
+.entry-submit:hover{background:#E8470E!important}
