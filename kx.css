@@ -259,3 +259,10 @@ a:not(.btn):not([data-page]){color:var(--kx-accD)}
 .kx-cmpl-list li div{min-width:0}.kx-cmpl-list b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kx-cmpl-list small{color:#7A808C;font-size:12px}.kx-cmpl-list .kx-m{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kx-cmp .empty{margin-top:14px}
+.kx-cmpl-list li[data-edcompra]{cursor:pointer;border-radius:10px}
+.kx-cmpl-list li[data-edcompra]:hover{background:#F6F7F9}
+.kx-cmpl-list li[data-edcompra]:focus-visible{outline:2px solid var(--kx-acc);outline-offset:2px}
+.kx-cpa{display:flex;gap:12px;justify-content:flex-end}
+.btn.kx-perigo{color:#D92D20;border-color:#F4C7C3;background:#fff}
+.btn.kx-perigo:hover{background:#FEF3F2}
+.kx-cmp .kx-dicahint{color:#7A808C;font-size:12px;text-align:center;margin:10px 0 0}

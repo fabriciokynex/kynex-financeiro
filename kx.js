@@ -270,7 +270,7 @@
    ov.addEventListener('pointerdown',ev=>{if(ev.target===ov)fechar()});ov.querySelector('.kx-x').onclick=fechar;ov.querySelector('[data-fechar]').onclick=fechar;
    document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!ov.hidden)fechar()});
    ov.querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();if(ov._salvar&&ov._salvar(new FormData(ev.target))!==false)fechar()})}
-  $('kxModalT').textContent=titulo;$('kxModalB').innerHTML=html;ov._salvar=aoSalvar;ov.hidden=false;document.body.classList.add('kx-noscroll');
+  document.body.appendChild(ov);$('kxModalT').textContent=titulo;$('kxModalB').innerHTML=html;ov._salvar=aoSalvar;ov.hidden=false;document.body.classList.add('kx-noscroll');
   setTimeout(()=>{const f=ov.querySelector('#kxModalB input');if(f)f.focus()},60);
  }
  const num=v=>{v=String(v??'').replace(/[R$\s]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN};
@@ -291,7 +291,7 @@
    ov.addEventListener('pointerdown',ev=>{if(ev.target===ov)fechar()});ov.querySelector('.kx-x').onclick=fechar;
    document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!ov.hidden)fechar()});
    ov.addEventListener('click',ev=>{const b=ev.target.closest('[data-cmpmes]');if(b)verCartao(ov.dataset.card,b.dataset.cmpmes)})}
-  ov.dataset.card=id;
+  ov.dataset.card=id;ov.dataset.mes=mes;
   const itens=desp.filter(t=>(t.date||'').slice(0,7)===mes).sort((a,b)=>String(b.purchaseDate||b.date).localeCompare(String(a.purchaseDate||a.date))||(Number(b.amount)-Number(a.amount)));
   const total=soma(itens),lim=Number(c.limit)||0,fut=soma(desp.filter(t=>(t.date||'')>=hoje()));
   const f=inv.map.get(id+'|'+mes),paga=f&&f.status==='paid';
@@ -301,8 +301,8 @@
    '<div class="kx-cmpt"><span>Total da fatura</span><b class="kx-m">'+R(total)+'</b></div>'+
    (lim>0?'<div class="kx-cmpl"><span>Limite disponível</span><span class="kx-m">'+R(Math.max(0,lim-fut))+' de '+R(lim)+'</span></div>':'')+'</div>'+
    (itens.length?'<ul class="kx-cmpl-list">'+itens.map(t=>{const parc=Number(t.installmentCount)>1?' · '+t.installmentNumber+'/'+t.installmentCount:'';
-    return '<li><div><b>'+e(t.description||'Compra')+'</b><small>'+e(dataBR(t.purchaseDate||t.date))+' · '+e(t.category||'Outros')+parc+'</small></div><span class="kx-m">'+R(t.amount)+'</span></li>'}).join('')+'</ul>'
-   :'<div class="empty">Nenhuma compra nesta fatura.</div>');
+    return '<li data-edcompra="'+e(t.purchaseGroupId||t.id)+'" role="button" tabindex="0" title="Editar compra"><div><b>'+e(t.description||'Compra')+'</b><small>'+e(dataBR(t.purchaseDate||t.date))+' · '+e(t.category||'Outros')+parc+'</small></div><span class="kx-m">'+R(t.amount)+'</span></li>'}).join('')+'</ul>'
+   +'<p class="kx-dicahint">Toque numa compra para editar</p>':'<div class="empty">Nenhuma compra nesta fatura.</div>');
   if(ov.hidden){ov.hidden=false;document.body.classList.add('kx-noscroll')}
  }
  document.addEventListener('click',ev=>{
@@ -311,6 +311,59 @@
   ev.preventDefault();verCartao(b.dataset.vercartao,b.dataset.mes||'');
  });
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('[data-vercartao][role=button]')){ev.preventDefault();verCartao(ev.target.dataset.vercartao,ev.target.dataset.mes||'')}});
+
+ /* ---------- Editar compra (todas as parcelas juntas) ---------- */
+ const centavos=v=>Math.round(Number(v)*100);
+ function editarCompra(grupo){
+  const ts=TX().filter(t=>(t.purchaseGroupId||t.id)===grupo).sort((a,b)=>(Number(a.installmentNumber)||0)-(Number(b.installmentNumber)||0)||String(a.date).localeCompare(String(b.date)));
+  if(!ts.length)return;
+  const t0=ts[0],n=ts.length,total=soma(ts);
+  const cats=[...new Set([...(typeof expenseCategories!=='undefined'?expenseCategories:[]),t0.category].filter(Boolean))];
+  const dataCompra=t0.purchaseDate||t0.date||hoje();
+  const opC='<option value="">Sem cartão (Pix, débito ou dinheiro)</option>'+CARDS().map(c=>'<option value="'+e(c.id)+'"'+(c.id===t0.cardId?' selected':'')+'>'+e(nomeCartao(c))+'</option>').join('');
+  janela('Editar compra','<div class="kx-fg">'+
+   '<label class="full">Descrição<input name="desc" required maxlength="80" value="'+e(String(t0.description||'').replace(/\s+\d+\/\d+$/,''))+'"></label>'+
+   '<label>Valor total (R$)<input name="total" inputmode="decimal" required value="'+e(total.toFixed(2).replace('.',','))+'"></label>'+
+   '<label>Parcelas<select name="n">'+Array.from({length:24},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===n?' selected':'')+'>'+(i?((i+1)+'x'):'À vista')+'</option>').join('')+'</select></label>'+
+   '<label>Categoria<select name="cat">'+cats.map(c=>'<option'+(c===t0.category?' selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>'+
+   '<label>Data da compra<input name="data" type="date" required value="'+e(String(dataCompra).slice(0,10))+'"></label>'+
+   '<label class="full">Cartão<select name="card">'+opC+'</select></label>'+
+   '<p class="full muted kx-dica">A mudança vale para todas as parcelas. Ao trocar de cartão, a data da compra ou o número de parcelas, as faturas são recalculadas.</p>'+
+   '<div class="full"><button type="button" class="btn kx-perigo" data-rmcompra>Excluir compra</button></div></div>',fd=>{
+   const desc=String(fd.get('desc')||'').trim(),tot=num(fd.get('total')),nn=Math.max(1,Math.min(48,+fd.get('n')||1)),cat=String(fd.get('cat')||'Outros'),dt=String(fd.get('data')||''),cid=String(fd.get('card')||'');
+   if(!desc){toast('Informe a descrição.');return false}
+   if(!(tot>0)){toast('Informe um valor válido.');return false}
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){toast('Informe a data da compra.');return false}
+   const card=CARDS().find(c=>c.id===cid)||null;
+   const mudouDatas=nn!==n||cid!==(t0.cardId||'')||dt!==String(dataCompra).slice(0,10);
+   const mudouValor=centavos(tot)!==centavos(total)||nn!==n;
+   // primeira data: fatura certa do cartão, ou o próprio dia da compra
+   let primeira=ts[0].date;
+   if(mudouDatas)primeira=card?(primeiraFatura(card,dt)||dt):dt;
+   const dia=card&&card.dueDay?+card.dueDay:+primeira.slice(8,10);
+   const mesMais=(d,k)=>{const[y,m]=d.split('-').map(Number);const x=new Date(y,m-1+k,1);const ult=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(Math.min(dia,ult))};
+   const base=Math.floor(centavos(tot)/nn),resto=centavos(tot)-base*nn;
+   const grupoId=t0.purchaseGroupId||grupo;
+   const novos=[];
+   for(let i=0;i<nn;i++){
+    const velho=ts[i];
+    const it=velho?{...velho}:{...t0,id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+i)};
+    Object.assign(it,{description:desc,category:cat,cardId:cid,cardName:card?String(card.name||'').trim():'',paymentMethod:card?'Cartão de crédito':(t0.paymentMethod&&t0.paymentMethod!=='Cartão de crédito'?t0.paymentMethod:'Pix'),
+     purchaseGroupId:grupoId,installmentNumber:i+1,installmentCount:nn,purchaseDate:dt,source:t0.source||'purchase'});
+    if(mudouValor||!velho)it.amount=(base+(i===nn-1?resto:0))/100;
+    if(mudouDatas||!velho)it.date=mesMais(primeira,i);
+    novos.push(it);
+   }
+   const ids=new Set(ts.map(t=>t.id));
+   db.transactions=db.transactions.filter(t=>!ids.has(t.id)).concat(novos);
+   if(typeof save==='function')save();toast('Compra atualizada.');
+   const ov=$('kxCmpOv');if(ov&&!ov.hidden&&ov.dataset.card)setTimeout(()=>verCartao(ov.dataset.card,novos.length&&cid===ov.dataset.card?ov.dataset.mes:''),50);
+  });
+  const rm=$('kxModalB').querySelector('[data-rmcompra]');
+  if(rm)rm.onclick=()=>{if(typeof removePurchase!=='function')return;const antes=TX().length;removePurchase(grupo);if(TX().length!==antes){const m=$('kxModal');if(m&&m._fechar)m._fechar();const ov=$('kxCmpOv');if(ov&&!ov.hidden)verCartao(ov.dataset.card,ov.dataset.mes)}};
+ }
+ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-edcompra]');if(!b)return;ev.preventDefault();ev.stopPropagation();editarCompra(b.dataset.edcompra)},true);
+ document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('li[data-edcompra]')){ev.preventDefault();editarCompra(ev.target.dataset.edcompra)}});
  /* ---------- Cartões como cartões ---------- */
  function telaCartoes(){
   const pg=$('cards'),tb=$('cardRows');if(!pg||!tb)return;
@@ -356,7 +409,7 @@
   itens=itens.filter(i=>fc.f==='todas'||(fc.f==='abertas'?i.prox:!i.prox)).filter(i=>!q||[i.desc,i.cat,i.card].join(' ').toLowerCase().includes(q));
   itens.sort((a,b)=>fc.f==='quitadas'?b.ult.localeCompare(a.ult):((a.prox&&a.prox.date)||'9').localeCompare((b.prox&&b.prox.date)||'9'));
   const br=d=>d?d.split('-').reverse().join('/'):'';
-  lista.innerHTML=itens.length?itens.map(i=>{const pct=i.n?i.pagas/i.n*100:100;return '<div class="kx-cp"><span class="transaction-symbol out">↘</span><div class="kx-cpm"><b>'+e(i.desc)+(i.voz?' <span class="kx-voz">Voz</span>':'')+'</b><small>'+e([i.card,i.cat].filter(Boolean).join(' · '))+'</small>'+(i.n>1?'<div class="kx-bar"><i style="width:'+pct.toFixed(1)+'%"></i></div><small>'+i.pagas+' de '+i.n+' parcelas pagas'+(i.prox?' · próxima '+br(i.prox.date):' · quitada')+'</small>':'<small>'+br(i.ts[0].date)+'</small>')+'</div><div class="kx-cpv"><b class="kx-m">'+(i.n>1?i.n+'x '+R(i.parcela):R(i.total))+'</b>'+(i.n>1?'<small class="kx-m">total '+R(i.total)+'</small>':'')+'<button type="button" class="kx-lnk kx-rm" data-rmc="'+e(i.k)+'">Excluir</button></div></div>'}).join('')
+  lista.innerHTML=itens.length?itens.map(i=>{const pct=i.n?i.pagas/i.n*100:100;return '<div class="kx-cp"><span class="transaction-symbol out">↘</span><div class="kx-cpm"><b>'+e(i.desc)+(i.voz?' <span class="kx-voz">Voz</span>':'')+'</b><small>'+e([i.card,i.cat].filter(Boolean).join(' · '))+'</small>'+(i.n>1?'<div class="kx-bar"><i style="width:'+pct.toFixed(1)+'%"></i></div><small>'+i.pagas+' de '+i.n+' parcelas pagas'+(i.prox?' · próxima '+br(i.prox.date):' · quitada')+'</small>':'<small>'+br(i.ts[0].date)+'</small>')+'</div><div class="kx-cpv"><b class="kx-m">'+(i.n>1?i.n+'x '+R(i.parcela):R(i.total))+'</b>'+(i.n>1?'<small class="kx-m">total '+R(i.total)+'</small>':'')+'<span class="kx-cpa"><button type="button" class="kx-lnk" data-edcompra="'+e(i.k)+'">Editar</button><button type="button" class="kx-lnk kx-rm" data-rmc="'+e(i.k)+'">Excluir</button></span></div></div>'}).join('')
    :'<div class="empty">'+(q?'Nada encontrado.':fc.f==='abertas'?'Nenhuma compra com parcelas em aberto.':'Nenhuma compra aqui.')+'</div>';
  }
 
