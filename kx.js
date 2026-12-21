@@ -44,7 +44,8 @@
  /* cor da conta: azul royal para o painel dele, fúcsia para o da noiva */
  function tema(){
   const w=typeof activeFinancialWorkspace!=='undefined'&&activeFinancialWorkspace;if(!w)return;
-  const t=w.id==='edac32a6-c5f8-4e8f-ac1a-555b131e7c9c'||/noiva/i.test(w.name||'')?'fucsia':'azul';
+  const ela=['edac32a6-c5f8-4e8f-ac1a-555b131e7c9c','09f00c85-0ed5-486f-a2c1-8238cb5caae1'].includes(w.id)||/noiva/i.test(w.name||'')||/^hemilituani@/i.test((typeof currentUser!=='undefined'&&currentUser&&currentUser.email)||'');
+  const t=ela?'fucsia':'azul';
   if(document.body.dataset.tema!==t){document.body.dataset.tema=t;try{localStorage.setItem('kx.tema',t)}catch(_){}
    const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0F1115')}
  }
