@@ -283,8 +283,8 @@
   const c=CARDS().find(x=>x.id===id);if(!c)return;
   const desp=TX().filter(t=>t.type==='Despesa'&&t.cardId===id);
   if(!mes){const futuros=desp.map(t=>(t.date||'').slice(0,7)).filter(k=>k>=hoje().slice(0,7)).sort();mes=futuros[0]||hoje().slice(0,7)}
-  let ov=$('kxCompras');
-  if(!ov){ov=document.createElement('div');ov.id='kxCompras';ov.className='kx-ovl';ov.hidden=true;
+  let ov=$('kxCmpOv');
+  if(!ov){ov=document.createElement('div');ov.id='kxCmpOv';ov.className='kx-ovl';ov.hidden=true;
    ov.innerHTML='<div class="kx-sheet kx-cmp" role="dialog" aria-modal="true" aria-labelledby="kxCmpT"><button type="button" class="kx-x" aria-label="Fechar">×</button><div id="kxCmpB"></div></div>';
    document.body.appendChild(ov);
    const fechar=()=>{ov.hidden=true;document.body.classList.remove('kx-noscroll')};
