@@ -239,3 +239,23 @@ a:not(.btn):not([data-page]){color:var(--kx-accD)}
 .kx-abas .kx-sair{margin:10px 0 0;justify-content:center;grid-column:1/-1;color:#E5484D!important;border:1px solid #E5484D55!important;background:transparent!important}
 .kx-abas .kx-sair:hover{background:#E5484D14!important}
 @media(max-width:700px){.kx-sair-lat{display:none}}
+
+/* Compras do cartão */
+.kx-fr[data-vercartao]{cursor:pointer;border-radius:10px;transition:background .12s}
+.kx-fr[data-vercartao]:hover{background:#F6F7F9}
+.kx-fr[data-vercartao]:focus-visible{outline:2px solid var(--kx-acc);outline-offset:2px}
+.kx-plast[data-vercartao]{cursor:pointer}
+.kx-sheet.kx-cmp{box-sizing:border-box;padding:22px 20px calc(16px + env(safe-area-inset-bottom))}
+.kx-cmph small{color:#7A808C;font-size:12px}
+.kx-cmph h3{margin:2px 40px 14px 0}
+.kx-cmpnav{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--kx-accL);border-radius:14px;padding:8px}
+.kx-cmpnav>div{text-align:center}.kx-cmpnav b{display:block;color:var(--kx-accD)}.kx-cmpnav small{color:#667085;font-size:12px}
+.kx-cmpa{width:38px;height:38px;border-radius:10px;border:0;background:#fff;color:var(--kx-accD);font-size:22px;line-height:1;cursor:pointer}
+.kx-cmpa:hover{background:var(--kx-accL2)}
+.kx-cmpt{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 4px}.kx-cmpt b{font-size:22px}
+.kx-cmpl{display:flex;justify-content:space-between;color:#667085;font-size:13px;margin:0 2px 10px}
+.kx-cmpl-list{list-style:none;margin:6px 0 0;padding:0}
+.kx-cmpl-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid #EEF0F2}
+.kx-cmpl-list li div{min-width:0}.kx-cmpl-list b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-cmpl-list small{color:#7A808C;font-size:12px}.kx-cmpl-list .kx-m{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kx-cmp .empty{margin-top:14px}
