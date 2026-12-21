@@ -230,3 +230,12 @@ a:not(.btn):not([data-page]){color:var(--kx-accD)}
  .kx-ia{inset:0;width:100%;height:100dvh;border-radius:0;bottom:0;right:0}
  body.kx-ia-on{overflow:hidden}body.kx-ia-on .kx-fab{display:none}}
 @media (prefers-reduced-motion:reduce){.kx-ia,.kx-fab,.kx-dots i,.kx-ia-b.gravando{animation:none;transition:none}}
+
+/* Sair da conta */
+.kx-sair{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:8px 14px;border-radius:10px;border:1px solid #E5484D55;background:transparent;color:#E5484D;font:600 13px Inter,sans-serif;cursor:pointer}
+.kx-sair:hover{background:#E5484D14}
+.kx-sair-lat{margin:18px 0 0;width:100%;justify-content:flex-start;border-color:transparent;color:#9AA0AB}
+.kx-sair-lat:hover{color:#E5484D;background:#E5484D12}
+.kx-abas .kx-sair{margin:10px 0 0;justify-content:center;grid-column:1/-1;color:#E5484D!important;border:1px solid #E5484D55!important;background:transparent!important}
+.kx-abas .kx-sair:hover{background:#E5484D14!important}
+@media(max-width:700px){.kx-sair-lat{display:none}}

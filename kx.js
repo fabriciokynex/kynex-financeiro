@@ -1,6 +1,6 @@
 /* KYNEX Banco — camada de visual e usabilidade (não altera dados nem a sincronização) */
 (function(){
- const IC={eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',off:'<path d="m3 3 18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/>',down:'<path d="M17 7 7 17M16 17H7V8"/>',up:'<path d="M7 17 17 7M8 7h9v9"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',bag:'<path d="M5 7h14l-1 14H6z"/><path d="M9 7a3 3 0 0 1 6 0"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'};
+ const IC={sair:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',off:'<path d="m3 3 18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/>',down:'<path d="M17 7 7 17M16 17H7V8"/>',up:'<path d="M7 17 17 7M8 7h9v9"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',bag:'<path d="M5 7h14l-1 14H6z"/><path d="M9 7a3 3 0 0 1 6 0"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'};
  const svg=(n,s)=>'<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
  const $=id=>document.getElementById(id);
  const e=s=>(typeof esc==='function'?esc(s):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
@@ -144,12 +144,18 @@
   const brand=document.querySelector('.sidebar .brand');
   if(brand&&!$('kxPainel')){const b=document.createElement('button');b.type='button';b.className='kx-painel';b.id='kxPainel';b.innerHTML='<small>Painel ativo</small><span id="kxPainelNome">—</span>';brand.after(b);
    b.onclick=()=>{if(typeof navigateToPage==='function')navigateToPage('settings');abrirAba('kxTabPaineis');document.querySelectorAll('#nav .nav-group.open').forEach(x=>{x.classList.remove('open');x.querySelector('[data-nav-group]')?.setAttribute('aria-expanded','false')})}}
+  const side=document.querySelector('.sidebar');
+  if(side&&!$('kxSairLat')){const b=document.createElement('button');b.type='button';b.id='kxSairLat';b.className='kx-sair kx-sair-lat';b.innerHTML=svg('sair',16)+'Sair';b.onclick=sair;side.appendChild(b)}
   // barra inferior do celular: Contas bancárias -> Cartões
   const mb=document.querySelector('#mobileBottomNav a[data-page="accounts"]');
   if(mb){mb.dataset.page='cards';mb.setAttribute('href','#cards');mb.innerHTML='<span class="mobile-nav-icon">'+svg('card',22)+'</span><span>Cartões</span>'}
   if(typeof syncNavigationState==='function')try{syncNavigationState()}catch(_){}
  }
 
+ async function sair(){
+  if(!confirm('Sair da sua conta neste aparelho?'))return;
+  try{if(typeof authAction==='function')return await authAction('signout');await supabaseClient.auth.signOut();location.reload()}catch(err){console.error(err);location.reload()}
+ }
  /* ---------- Configurações com abas ---------- */
  let abrirAba=()=>{};
  function configAbas(){
@@ -161,10 +167,10 @@
   pain.innerHTML='<h2>Painéis financeiros</h2><p class="muted">Cada painel guarda os próprios lançamentos, cartões e metas. Aqui você troca o painel ativo, cria um novo ou gerencia os existentes.</p><p class="muted" id="kxPainelVazio">Entre na sua conta para ver e gerenciar seus painéis.</p>';
   if(bar)pain.appendChild(bar);
   const wrap=document.createElement('div');wrap.className='kx-set';
-  wrap.innerHTML='<nav class="kx-abas" role="tablist" aria-label="Configurações"><button type="button" role="tab" data-aba="kxTabPaineis">Painéis</button><button type="button" role="tab" data-aba="kxTabConta">Conta e segurança</button></nav>';
+  wrap.innerHTML='<nav class="kx-abas" role="tablist" aria-label="Configurações"><button type="button" role="tab" data-aba="kxTabPaineis">Painéis</button><button type="button" role="tab" data-aba="kxTabConta">Conta e segurança</button><button type="button" class="kx-sair" data-sair>'+svg('sair',16)+'Sair da conta</button></nav>';
   const corpo=document.createElement('div');corpo.append(pain,conta);wrap.appendChild(corpo);st.appendChild(wrap);
   abrirAba=id=>{wrap.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.aba===id)));corpo.querySelectorAll('.kx-tab').forEach(t=>t.hidden=t.id!==id);try{localStorage.setItem('kx.aba',id)}catch(_){}};
-  wrap.addEventListener('click',ev=>{const b=ev.target.closest('[data-aba]');if(b)abrirAba(b.dataset.aba)});
+  wrap.addEventListener('click',ev=>{if(ev.target.closest('[data-sair]'))return sair();const b=ev.target.closest('[data-aba]');if(b)abrirAba(b.dataset.aba)});
   let ini='kxTabPaineis';try{ini=localStorage.getItem('kx.aba')||ini}catch(_){}abrirAba(ini);
   const upd=()=>{const v=$('kxPainelVazio');if(v&&bar)v.hidden=!bar.hidden;nomePainel()};
   if(bar){new MutationObserver(upd).observe(bar,{attributes:true,attributeFilter:['hidden']});upd()}
