@@ -266,3 +266,11 @@ a:not(.btn):not([data-page]){color:var(--kx-accD)}
 .btn.kx-perigo{color:#D92D20;border-color:#F4C7C3;background:#fff}
 .btn.kx-perigo:hover{background:#FEF3F2}
 .kx-cmp .kx-dicahint{color:#7A808C;font-size:12px;text-align:center;margin:10px 0 0}
+
+/* Início: navegação de mês no cartão de saldo */
+.kx-mnav{display:inline-flex;align-items:center;gap:4px;background:#ffffff24;border-radius:999px;padding:4px}
+.kx-mnav b{min-width:116px;text-align:center;font:700 15px Inter,sans-serif;color:#fff;letter-spacing:.1px}
+.kx-mseta{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+.kx-mseta:hover{background:#ffffff2e}
+.kx-mseta:disabled{opacity:.35;cursor:default;background:transparent}
+.kx-lab{position:relative;z-index:1;margin:16px 0 2px;font-size:14px;opacity:.92}

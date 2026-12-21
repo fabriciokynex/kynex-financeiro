@@ -24,7 +24,7 @@
  function build(){
   const dash=$('dashboard');if(!dash||$('kxHero'))return;
   const el=document.createElement('div');el.className='kx-hero';el.id='kxHero';
-  el.innerHTML='<div class="kx-bal"><div class="r1"><span id="kxLab">Resumo do mês</span><button type="button" class="kx-eye" id="kxEye"></button></div><div class="kx-num" id="kxNum">R$ 0,00</div><div class="kx-dl" id="kxDl"></div><div class="kx-io"><div><small id="kxL1">Entradas</small><b id="kxV1">R$ 0,00</b></div><div><small id="kxL2">Saídas</small><b id="kxV2">R$ 0,00</b></div></div></div>'+
+  el.innerHTML='<div class="kx-bal"><div class="r1"><div class="kx-mnav"><button type="button" class="kx-mseta" data-mmes="-1" aria-label="Mês anterior">‹</button><b id="kxMesNome"></b><button type="button" class="kx-mseta" data-mmes="1" aria-label="Próximo mês">›</button></div><button type="button" class="kx-eye" id="kxEye"></button></div><div class="kx-lab" id="kxLab">Resumo do mês</div><div class="kx-num" id="kxNum">R$ 0,00</div><div class="kx-dl" id="kxDl"></div><div class="kx-io"><div><small id="kxL1">Entradas</small><b id="kxV1">R$ 0,00</b></div><div><small id="kxL2">Saídas</small><b id="kxV2">R$ 0,00</b></div></div></div>'+
    '<div class="kx-qa" role="list"><button type="button" data-kx="purchases"><i>'+svg('bag',22)+'</i>Nova compra</button><button type="button" data-kx="cards"><i>'+svg('card',22)+'</i>Cartões</button><button type="button" data-kx="receivables"><i>'+svg('down',22)+'</i>A receber</button><button type="button" data-kx="loans"><i>'+svg('cal',22)+'</i>Empréstimos</button><button type="button" data-kx="goals"><i>'+svg('target',22)+'</i>Metas</button><button type="button" data-kx="revenues"><i>'+svg('up',22)+'</i>Entrada</button></div>';
   const filtro=dash.querySelector('.dash-filterbar'),head=dash.querySelector('.dash-head');const h2=head&&head.querySelector('h2');if(h2)h2.textContent='Início';
   if(head){head.after(el);if(filtro){filtro.classList.add('kx-periodo');head.appendChild(filtro)}}else dash.prepend(el);
@@ -33,6 +33,7 @@
   el.after(extra);
   el.addEventListener('click',ev=>{const b=ev.target.closest('[data-kx]');if(!b)return;if(b.dataset.kx==='purchases'&&typeof showPurchaseForm==='function'&&$('kxSheet')){showPurchaseForm();return}if(typeof navigateToPage==='function')navigateToPage(b.dataset.kx)});
   extra.addEventListener('click',ev=>{const b=ev.target.closest('[data-kx]');if(b&&typeof navigateToPage==='function')navigateToPage(b.dataset.kx)});
+  el.addEventListener('click',ev=>{const b=ev.target.closest('[data-mmes]');if(b)andarMes(+b.dataset.mmes)});
   $('kxEye').onclick=()=>{hide=!hide;try{localStorage.setItem('kx.hide',hide?'1':'0')}catch(_){}aplicarOlho()};
  }
  function aplicarOlho(){
@@ -41,6 +42,31 @@
  }
  function set(id,v){const x=$(id);if(x)x.textContent=v}
 
+
+ /* ---------- mês do Início: setas e abrir no mês que vai vencer ---------- */
+ function anosDisponiveis(){const y=$('dashboardYearFilter');return y?[...y.options].map(o=>+o.value):[]}
+ function irMes(k){
+  const m=$('dashboardMonthFilter'),y=$('dashboardYearFilter');if(!m||!y)return false;
+  const [yy,mm]=k.split('-').map(Number);if(!anosDisponiveis().includes(yy))return false;
+  y.value=String(yy);m.value=String(mm);
+  if(typeof changeDashboardPeriod==='function')changeDashboardPeriod();else if(typeof render==='function')render();
+  return true;
+ }
+ function andarMes(n){const P=periodo();if(!irMes(n<0?P.prev:P.next)&&typeof toast==='function')toast('Não há lançamentos nesse período.')}
+ let mesAuto=false;
+ function mesQueVence(P){
+  if(mesAuto)return false;const tx=TX();if(!tx.length)return false;mesAuto=true;
+  const h=hoje();if(P.key!==h.slice(0,7))return false;
+  const prox=tx.filter(t=>t.type==='Despesa'&&(t.date||'')>=h).map(t=>t.date.slice(0,7)).sort()[0];
+  return prox&&prox!==P.key?irMes(prox):false;
+ }
+ function cabecalhoMes(P){
+  const nm=$('kxMesNome');if(!nm)return;
+  const anos=anosDisponiveis(),yy=+P.key.slice(0,4);
+  nm.textContent=mesNome(P.key).replace(/^./,c=>c.toUpperCase())+(yy!==new Date().getFullYear()?' '+yy:'');
+  const ant=document.querySelector('[data-mmes="-1"]'),prox=document.querySelector('[data-mmes="1"]');
+  if(ant)ant.disabled=!anos.includes(+P.prev.slice(0,4));if(prox)prox.disabled=!anos.includes(+P.next.slice(0,4));
+ }
  /* cor da conta: azul royal para o painel dele, fúcsia para o da noiva */
  function tema(){
   const w=typeof activeFinancialWorkspace!=='undefined'&&activeFinancialWorkspace;if(!w)return;
@@ -52,11 +78,13 @@
  try{const t=localStorage.getItem('kx.tema');if(t)document.body.dataset.tema=t}catch(_){}
  function preencher(){
   tema();build();aplicarOlho();
+  if(mesQueVence(periodo()))return;
   const P=periodo(),tx=TX(),noMes=k=>tx.filter(t=>(t.date||'').slice(0,7)===k);
   const mes=noMes(P.key),ant=noMes(P.prev);
   const ent=soma(mes.filter(t=>t.type==='Receita')),sai=soma(mes.filter(t=>t.type==='Despesa'));
   const entA=soma(ant.filter(t=>t.type==='Receita')),saiA=soma(ant.filter(t=>t.type==='Despesa'));
   const temReceita=tx.some(t=>t.type==='Receita');
+  cabecalhoMes(P);
   const nome=mesNome(P.key);
   if(temReceita){
    set('kxLab','Resultado de '+nome);set('kxNum',R(ent-sai));
