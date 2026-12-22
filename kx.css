@@ -289,3 +289,19 @@ a:not(.btn):not([data-page]){color:var(--kx-accD)}
 .kx-cmpl-list li>div{flex:1}
 .kx-cmpl-list li.pg b,.kx-cmpl-list li.pg .kx-m{color:#98A2B3}
 .kx-cmpl-list li.pg .kx-m{text-decoration:line-through}
+
+/* Saldo em conta */
+.kx-saldo{margin:16px 0}
+.kx-sgrid{display:grid;grid-template-columns:1fr 1.3fr;gap:12px;margin:6px 0 12px}
+.kx-stot{background:var(--kx-accL);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center}
+.kx-stot small{color:var(--kx-accD);font-size:12px;font-weight:600}.kx-stot b{font-size:26px;color:var(--kx-accD);margin-top:2px}
+.kx-sprev{background:#F6F7F9;border-radius:14px;padding:12px 16px}
+.kx-sprev>small{display:block;color:#667085;font-size:12px;font-weight:600;margin-bottom:4px}
+.kx-srow{display:flex;justify-content:space-between;font-size:14px;padding:2px 0}.kx-srow b{font-weight:600}.kx-srow b.ok{color:#079455}
+.kx-ssobra{border-top:1px solid #E4E7EC;margin-top:4px;padding-top:6px}.kx-ssobra b{font-size:16px}.kx-ssobra b.neg{color:#D92D20}
+.kx-scontas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.kx-sc{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #EEF0F2;border-radius:12px;padding:10px 12px;background:#fff;font:inherit;text-align:left;color:inherit}
+button.kx-sc{cursor:pointer}button.kx-sc:hover{border-color:var(--kx-acc)}
+.kx-sc span{display:flex;flex-direction:column;font-weight:600;font-size:14px;min-width:0}.kx-sc small{color:#98A2B3;font-weight:400;font-size:11px}
+.kx-sc b{white-space:nowrap}
+@media(max-width:700px){.kx-sgrid{grid-template-columns:1fr}}

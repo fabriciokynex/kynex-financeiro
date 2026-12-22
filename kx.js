@@ -31,6 +31,8 @@
   const extra=document.createElement('div');extra.className='kx-row2';extra.id='kxExtra';
   extra.innerHTML='<div class="card kx-panel" id="kxFaturas"></div><div class="card kx-panel" id="kxFuturo"></div>';
   el.after(extra);
+  const sbox=document.createElement('div');sbox.className='card kx-panel kx-saldo';sbox.id='kxSaldo';extra.before(sbox);
+  sbox.addEventListener('click',ev=>{const b=ev.target.closest('[data-conta]');if(b)editarConta(b.dataset.conta)});
   el.addEventListener('click',ev=>{const b=ev.target.closest('[data-kx]');if(!b)return;if(b.dataset.kx==='purchases'&&typeof showPurchaseForm==='function'&&$('kxSheet')){showPurchaseForm();return}if(typeof navigateToPage==='function')navigateToPage(b.dataset.kx)});
   extra.addEventListener('click',ev=>{const b=ev.target.closest('[data-kx]');if(b&&typeof navigateToPage==='function')navigateToPage(b.dataset.kx)});
   el.addEventListener('click',ev=>{const b=ev.target.closest('[data-mmes]');if(b)andarMes(+b.dataset.mmes)});
@@ -99,7 +101,7 @@
    set('kxDl',ant.length?(Math.abs(d)<0.005?'Igual a '+mesNome(P.prev):(d>0?'+ ':'− ')+R(Math.abs(d))+(d>0?' a mais':' a menos')+' que em '+mesNome(P.prev)):'Sem gastos em '+mesNome(P.prev)+' para comparar');
   }
   nomePainel();
-  carregarFaturas();faturas(P);futuro(P);limpar();outros();
+  carregarFaturas();try{saldoEmConta()}catch(err){console.error('kx saldo',err)}faturas(P);futuro(P);limpar();outros();
   try{telaCartoes();telaCompras()}catch(err){console.error('kx telas',err)}
  }
 
@@ -273,7 +275,7 @@
     for(const it of db[t])if(!ids.has(it.id)&&!antes.has(it.id))m.set(it.id,it); // o que já está na nuvem vale a versão da nuvem (o bot pode ter alterado)
     db[t]=[...m.values()];localStorage.setItem(keys[t],JSON.stringify(db[t]));gravarS(t,ids);
    }
-   inv.ws=null;carregarFaturas();
+   inv.ws=null;sal.ws=null;carregarFaturas();
    render();
   };
   syncAll=async function(){
@@ -304,6 +306,49 @@
  const num=v=>{v=String(v??'').replace(/[R$\s]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN};
 
 
+
+ /* ---------- Saldo em conta (Open Finance + contas manuais) e previsão ---------- */
+ const sal={ws:null,lista:[],loading:false};
+ async function carregarSaldos(){
+  if(!podeNuvem()||sal.loading)return;const ws=activeFinancialWorkspace.id;if(sal.ws===ws)return;sal.loading=true;
+  try{const {data,error}=await supabaseClient.from('bank_balances').select('id,banco,nome,saldo,atualizado_em').eq('workspace_id',ws);
+   if(!error){sal.ws=ws;sal.lista=data||[];try{saldoEmConta()}catch(_){}}}finally{sal.loading=false}
+ }
+ const ACC=()=>(typeof db!=='undefined'&&Array.isArray(db.accounts))?db.accounts:[];
+ const haQuanto=iso=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/6e4));return m<60?'há '+m+' min':m<1440?'há '+Math.round(m/60)+' h':'há '+Math.round(m/1440)+' dia(s)'};
+ function saldoEmConta(){
+  const box=$('kxSaldo');if(!box)return;carregarSaldos();
+  const contas=[...sal.lista.map(x=>({nome:x.banco+(x.nome&&x.nome!=='Conta corrente'?' · '+x.nome:''),v:Number(x.saldo)||0,of:true})),...ACC().map(a=>({id:a.id,nome:String(a.name||a.institution||'Conta'),v:Number(a.balance)||0}))];
+  const total=contas.reduce((s,x)=>s+x.v,0),h=hoje(),lim=(()=>{const d=new Date();d.setDate(d.getDate()+30);return mk(d)+'-'+pad(d.getDate())})();
+  // o que ainda sai nos próximos 30 dias
+  const fatPaga=t=>{const f=inv.map.get(t.cardId+'|'+(t.date||'').slice(0,7));return f&&f.status==='paid'};
+  const saiTx=soma(TX().filter(t=>t.type==='Despesa'&&(t.date||'')>=h&&(t.date||'')<=lim&&!t.paidAt&&!(t.cardId&&fatPaga(t))));
+  const bills=(typeof db!=='undefined'&&Array.isArray(db.bills))?db.bills:[];
+  const saiContas=soma(bills.filter(b=>b.status!=='paid'&&(b.due||'')>=h&&(b.due||'')<=lim));
+  const loans=(typeof db!=='undefined'&&Array.isArray(db.loans))?db.loans:[];
+  const saiEmp=loans.reduce((s,l)=>s+(l.installments||[]).filter(i=>!i.paid&&(i.due||'')>=h&&(i.due||'')<=lim).reduce((a,i)=>a+(Number(i.amount)||0),0),0);
+  const recs=(typeof db!=='undefined'&&Array.isArray(db.receivables))?db.receivables:[];
+  const entra=recs.reduce((s,r)=>s+(r.installments||[]).filter(i=>(i.due||'')>=h&&(i.due||'')<=lim).reduce((a,i)=>a+Math.max(0,(Number(i.amount)||0)-(Number(i.paid)||0)),0),0);
+  const sai=saiTx+saiContas+saiEmp,sobra=total+entra-sai;
+  const atual=sal.lista.map(x=>x.atualizado_em).sort()[0];
+  box.innerHTML='<div class="kx-ph"><div><h3>Saldo em conta</h3><p class="muted">'+(contas.length?(atual?'Bancos atualizados '+e(haQuanto(atual)):'Contas informadas por você'):'Nenhuma conta ainda')+'</p></div><button type="button" class="kx-lnk" data-conta="">+ Conta manual</button></div>'+
+   (contas.length?'<div class="kx-sgrid"><div class="kx-stot"><small>Total em conta</small><b class="kx-m">'+R(total)+'</b></div>'+
+    '<div class="kx-sprev"><small>Próximos 30 dias</small><div class="kx-srow"><span>Vai sair</span><b class="kx-m">− '+R(sai)+'</b></div>'+(entra>0?'<div class="kx-srow"><span>A receber</span><b class="kx-m ok">+ '+R(entra)+'</b></div>':'')+'<div class="kx-srow kx-ssobra"><span>Sobra</span><b class="kx-m'+(sobra<0?' neg':'')+'">'+(sobra<0?'− ':'')+R(Math.abs(sobra))+'</b></div></div></div>'+
+    '<div class="kx-scontas">'+contas.map(c=>'<'+(c.of?'div':'button type="button" data-conta="'+e(c.id)+'" title="Editar saldo"')+' class="kx-sc"><span>'+e(c.nome)+'<small>'+(c.of?'Open Finance':'manual · editar')+'</small></span><b class="kx-m">'+R(c.v)+'</b></'+(c.of?'div':'button')+'>').join('')+'</div>'
+   :'<div class="empty">Seus bancos do Open Finance aparecem aqui depois da próxima sincronização. Para outros bancos, toque em “+ Conta manual” ou diga à IA: <i>meu saldo no Inter é 1200</i>.</div>');
+ }
+ function editarConta(id){
+  const a=id?ACC().find(x=>x.id===id):null;
+  janela(a?'Saldo da conta':'Nova conta manual','<div class="kx-fg"><label class="full">Nome da conta<input name="nome" required maxlength="60" value="'+e(a?a.name||'':'')+'" placeholder="Ex.: Inter, Caixa, carteira"></label><label class="full">Saldo atual (R$)<input name="saldo" inputmode="decimal" required value="'+e(a?String(Number(a.balance)||0).replace('.',','):'')+'"></label>'+(a?'<div class="full"><button type="button" class="btn kx-perigo" data-rmconta>Excluir conta</button></div>':'')+'</div>',fd=>{
+   const nome=String(fd.get('nome')||'').trim(),v=num(fd.get('saldo'));
+   if(!nome){toast('Informe o nome.');return false}if(!isFinite(v)){toast('Informe o saldo.');return false}
+   if(a){a.name=nome;a.institution=a.institution||nome;a.balance=v}
+   else{if(!Array.isArray(db.accounts))db.accounts=[];db.accounts.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name:nome,institution:nome,type:'Conta corrente',balance:v})}
+   if(typeof save==='function')save();toast('Saldo salvo.');setTimeout(saldoEmConta,30);
+  });
+  const rm=$('kxModalB').querySelector('[data-rmconta]');
+  if(rm)rm.onclick=()=>{if(!confirm('Excluir a conta '+(a.name||'')+'?'))return;db.accounts=db.accounts.filter(x=>x.id!==a.id);if(typeof save==='function')save();const m=$('kxModal');if(m&&m._fechar)m._fechar();saldoEmConta()};
+ }
  /* ---------- Compras de um cartão (ao tocar no cartão) ---------- */
  const somaMes=(k,n)=>{const[y,m]=k.split('-').map(Number);return mk(new Date(y,m-1+n,1))};
  const dataBR=d=>d?String(d).slice(8,10)+'/'+String(d).slice(5,7)+'/'+String(d).slice(0,4):'';
