@@ -343,7 +343,7 @@ th{color:#777A80}td{color:#344052;border-color:#ECE7DE}tr:hover td{background:#F
 <meta name="apple-mobile-web-app-title" content="Kynex">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="kx.css?v=13">
+<link rel="stylesheet" href="kx.css?v=14">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -741,7 +741,7 @@ function clearData(){if(!confirm('Isso apagará os dados locais do Kynex neste n
 const tableMap={transactions:'transactions',accounts:'accounts',cards:'cards',bills:'bills',budgets:'budgets',goals:'goals',investments:'investments',receivables:'receivables',loans:'loans'};
 function toRemote(t,x){
  const b={id:x.id,owner_id:currentUser.id,workspace_id:activeFinancialWorkspace?.id};
- if(t==='transactions')Object.assign(b,{description:x.description,transaction_type:x.type==='Receita'?'income':'expense',category:x.category||null,transaction_date:x.date,amount:Number(x.amount||0),account_id:x.accountId||x.account_id||null,card_id:x.cardId||x.card_id||null,notes:x.purchaseGroupId?JSON.stringify({kynexPurchase:{group:x.purchaseGroupId,paymentMethod:x.paymentMethod,cardName:x.cardName,installmentNumber:x.installmentNumber,installmentCount:x.installmentCount,purchaseDate:x.purchaseDate,source:x.source}}):x.notes||null});
+ if(t==='transactions')Object.assign(b,{description:x.description,transaction_type:x.type==='Receita'?'income':'expense',category:x.category||null,transaction_date:x.date,amount:Number(x.amount||0),account_id:x.accountId||x.account_id||null,card_id:x.cardId||x.card_id||null,paid_at:x.paidAt||null,notes:x.purchaseGroupId?JSON.stringify({kynexPurchase:{group:x.purchaseGroupId,paymentMethod:x.paymentMethod,cardName:x.cardName,installmentNumber:x.installmentNumber,installmentCount:x.installmentCount,purchaseDate:x.purchaseDate,source:x.source}}):x.notes||null});
  if(t==='accounts')Object.assign(b,{name:x.name,institution:x.institution||null,account_type:x.type||x.account_type||null,initial_balance:Number(x.balance||x.initial_balance||0)});
  if(t==='cards')Object.assign(b,{name:x.name,institution:x.institution||null,credit_limit:Number(x.limit||x.credit_limit||0),closing_day:x.closing?Number(x.closing):x.closing_day?Number(x.closing_day):null,due_day:x.dueDay?Number(x.dueDay):x.due_day?Number(x.due_day):null});
  if(t==='bills')Object.assign(b,{description:x.description,due_date:x.due||x.due_date,amount:Number(x.amount||0),status:x.status==='paid'?'paid':'pending',category:x.category||x.kind||null,institution:x.institution||null,paid_at:x.paidAt||x.paid_at||null});
@@ -754,7 +754,7 @@ function toRemote(t,x){
 }
 function fromRemote(t,x){
  const b={id:x.id};
- if(t==='transactions')Object.assign(b,{description:x.description,type:x.transaction_type==='income'?'Receita':'Despesa',category:x.category,date:x.transaction_date,amount:Number(x.amount),accountId:x.account_id||'',cardId:x.card_id||'',notes:x.notes||''});if(x.notes){try{const meta=JSON.parse(x.notes).kynexPurchase;if(meta)Object.assign(b,{purchaseGroupId:meta.group,paymentMethod:meta.paymentMethod,cardName:meta.cardName,installmentNumber:meta.installmentNumber,installmentCount:meta.installmentCount,purchaseDate:meta.purchaseDate,source:meta.source});}catch(e){}}
+ if(t==='transactions')Object.assign(b,{description:x.description,type:x.transaction_type==='income'?'Receita':'Despesa',category:x.category,date:x.transaction_date,amount:Number(x.amount),accountId:x.account_id||'',cardId:x.card_id||'',paidAt:x.paid_at||null,notes:x.notes||''});if(x.notes){try{const meta=JSON.parse(x.notes).kynexPurchase;if(meta)Object.assign(b,{purchaseGroupId:meta.group,paymentMethod:meta.paymentMethod,cardName:meta.cardName,installmentNumber:meta.installmentNumber,installmentCount:meta.installmentCount,purchaseDate:meta.purchaseDate,source:meta.source});}catch(e){}}
  if(t==='accounts')Object.assign(b,{name:x.name,institution:x.institution,type:x.account_type||'',balance:Number(x.initial_balance)});
  if(t==='cards')Object.assign(b,{name:x.name,institution:x.institution,limit:Number(x.credit_limit),closing:x.closing_day||'',dueDay:x.due_day||''});
  if(t==='bills')Object.assign(b,{description:x.description,due:x.due_date,amount:Number(x.amount),status:x.status,institution:x.institution||'',category:x.category||'',kind:x.category||'',paidAt:x.paid_at||null});
@@ -1043,5 +1043,5 @@ async function manageFinancialWorkspace(){
 }
 
 </script>
-<script src="kx.js?v=15" charset="utf-8"></script>
+<script src="kx.js?v=16" charset="utf-8"></script>
 </body></html>

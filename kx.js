@@ -83,7 +83,7 @@
   const mes=noMes(P.key),ant=noMes(P.prev);
   const ent=soma(mes.filter(t=>t.type==='Receita')),sai=soma(mes.filter(t=>t.type==='Despesa'));
   const entA=soma(ant.filter(t=>t.type==='Receita')),saiA=soma(ant.filter(t=>t.type==='Despesa'));
-  const temReceita=tx.some(t=>t.type==='Receita');
+  const temReceita=mes.some(t=>t.type==='Receita');
   cabecalhoMes(P);
   const nome=mesNome(P.key);
   if(temReceita){
@@ -113,7 +113,7 @@
   const desp=TX().filter(t=>t.type==='Despesa'&&t.cardId);
   const linhas=CARDS().map(c=>{
    const m=desp.filter(t=>t.cardId===c.id),lim=Number(c.limit)||0;
-   const mes=soma(m.filter(t=>(t.date||'').slice(0,7)===P.key)),prox=soma(m.filter(t=>(t.date||'').slice(0,7)===P.next)),fut=soma(m.filter(t=>(t.date||'')>=P.hoje));
+   const mes=soma(m.filter(t=>(t.date||'').slice(0,7)===P.key)),prox=soma(m.filter(t=>(t.date||'').slice(0,7)===P.next)),fut=soma(m.filter(t=>(t.date||'')>=P.hoje&&!t.paidAt));
    return{c,lim,mes,prox,fut};
   }).filter(r=>r.mes||r.prox||r.fut).sort((a,b)=>b.mes-a.mes||b.prox-a.prox);
   const total=linhas.reduce((s,r)=>s+r.mes,0);
@@ -321,16 +321,24 @@
    ov.addEventListener('click',ev=>{const b=ev.target.closest('[data-cmpmes]');if(b)verCartao(ov.dataset.card,b.dataset.cmpmes)})}
   ov.dataset.card=id;ov.dataset.mes=mes;
   const itens=desp.filter(t=>(t.date||'').slice(0,7)===mes).sort((a,b)=>String(b.purchaseDate||b.date).localeCompare(String(a.purchaseDate||a.date))||(Number(b.amount)-Number(a.amount)));
-  const total=soma(itens),lim=Number(c.limit)||0,fut=soma(desp.filter(t=>(t.date||'')>=hoje()));
-  const f=inv.map.get(id+'|'+mes),paga=f&&f.status==='paid';
+  const total=soma(itens),lim=Number(c.limit)||0,fut=soma(desp.filter(t=>(t.date||'')>=hoje()&&!t.paidAt));
+  const f=inv.map.get(id+'|'+mes),fatPaga=f&&f.status==='paid';
+  const pago=t=>fatPaga||!!t.paidAt;
+  const pagas=itens.filter(pago),abertas=itens.filter(t=>!pago(t)),vPago=soma(pagas),falta=soma(abertas);
   const venc=c.dueDay?pad(c.dueDay)+'/'+mes.slice(5,7):'';
+  const linha=t=>{const parc=Number(t.installmentCount)>1?' · '+t.installmentNumber+'/'+t.installmentCount:'',p=pago(t);
+    return '<li class="'+(p?'pg':'')+'" data-edcompra="'+e(t.purchaseGroupId||t.id)+'" role="button" tabindex="0" title="Editar compra">'+
+     '<button type="button" class="kx-chk'+(p?' on':'')+'" data-pagar="'+e(t.id)+'"'+(fatPaga?' disabled title="A fatura inteira está paga"':'')+' aria-label="'+(p?'Desmarcar como paga':'Marcar como paga')+'" aria-pressed="'+p+'">✓</button>'+
+     '<div><b>'+e(t.description||'Compra')+'</b><small>'+e(dataBR(t.purchaseDate||t.date))+' · '+e(t.category||'Outros')+parc+'</small></div><span class="kx-m">'+R(t.amount)+'</span></li>'};
+  const grupo=(tit,arr,extra)=>arr.length?'<div class="kx-cmpg"><span>'+tit+' · '+arr.length+'</span><span class="kx-m">'+R(soma(arr))+'</span></div>'+(extra||'')+'<ul class="kx-cmpl-list">'+arr.map(linha).join('')+'</ul>':'';
   $('kxCmpB').innerHTML='<div class="kx-cmph"><small>'+e(c.institution||'Cartão')+'</small><h3 id="kxCmpT">'+e(nomeCartao(c))+'</h3>'+
-   '<div class="kx-cmpnav"><button type="button" class="kx-cmpa" data-cmpmes="'+somaMes(mes,-1)+'" aria-label="Fatura anterior">‹</button><div><b>Fatura de '+e(mesNome(mes))+' de '+mes.slice(0,4)+'</b>'+(venc?'<small>vence '+e(venc)+(paga?' · paga':'')+'</small>':'')+'</div><button type="button" class="kx-cmpa" data-cmpmes="'+somaMes(mes,1)+'" aria-label="Próxima fatura">›</button></div>'+
+   '<div class="kx-cmpnav"><button type="button" class="kx-cmpa" data-cmpmes="'+somaMes(mes,-1)+'" aria-label="Fatura anterior">‹</button><div><b>Fatura de '+e(mesNome(mes))+' de '+mes.slice(0,4)+'</b>'+(venc?'<small>vence '+e(venc)+(fatPaga?' · paga':'')+'</small>':'')+'</div><button type="button" class="kx-cmpa" data-cmpmes="'+somaMes(mes,1)+'" aria-label="Próxima fatura">›</button></div>'+
    '<div class="kx-cmpt"><span>Total da fatura</span><b class="kx-m">'+R(total)+'</b></div>'+
+   (itens.length?'<div class="kx-cmpst"><div><small>Pago</small><b class="kx-m ok">'+R(vPago)+'</b></div><div><small>Falta pagar</small><b class="kx-m">'+R(falta)+'</b></div></div>'+
+     '<i class="kx-bar kx-cmpbar"><i style="width:'+(total>0?(vPago/total*100).toFixed(1):0)+'%"></i></i>':'')+
    (lim>0?'<div class="kx-cmpl"><span>Limite disponível</span><span class="kx-m">'+R(Math.max(0,lim-fut))+' de '+R(lim)+'</span></div>':'')+'</div>'+
-   (itens.length?'<ul class="kx-cmpl-list">'+itens.map(t=>{const parc=Number(t.installmentCount)>1?' · '+t.installmentNumber+'/'+t.installmentCount:'';
-    return '<li data-edcompra="'+e(t.purchaseGroupId||t.id)+'" role="button" tabindex="0" title="Editar compra"><div><b>'+e(t.description||'Compra')+'</b><small>'+e(dataBR(t.purchaseDate||t.date))+' · '+e(t.category||'Outros')+parc+'</small></div><span class="kx-m">'+R(t.amount)+'</span></li>'}).join('')+'</ul>'
-   +'<p class="kx-dicahint">Toque numa compra para editar</p>':'<div class="empty">Nenhuma compra nesta fatura.</div>');
+   (itens.length?grupo('A pagar',abertas,abertas.length>1&&!fatPaga?'<button type="button" class="kx-lnk kx-todas" data-pagartodas>Marcar todas como pagas</button>':'')+grupo('Pagas',pagas)+'<p class="kx-dicahint">Toque no ✓ para marcar como paga · toque na compra para editar</p>'
+   :'<div class="empty">Nenhuma compra nesta fatura.</div>');
   if(ov.hidden){ov.hidden=false;document.body.classList.add('kx-noscroll')}
  }
  document.addEventListener('click',ev=>{
@@ -390,6 +398,18 @@
   const rm=$('kxModalB').querySelector('[data-rmcompra]');
   if(rm)rm.onclick=()=>{if(typeof removePurchase!=='function')return;const antes=TX().length;removePurchase(grupo);if(TX().length!==antes){const m=$('kxModal');if(m&&m._fechar)m._fechar();const ov=$('kxCmpOv');if(ov&&!ov.hidden)verCartao(ov.dataset.card,ov.dataset.mes)}};
  }
+ function marcarPagas(ids,valor){
+  const quando=valor?new Date().toISOString():null;let n=0;
+  for(const t of TX())if(ids.includes(t.id)){t.paidAt=quando;n++}
+  if(n&&typeof save==='function')save();
+  const ov=$('kxCmpOv');if(ov&&!ov.hidden)verCartao(ov.dataset.card,ov.dataset.mes);
+ }
+ document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-pagar]');
+  if(b){ev.preventDefault();ev.stopImmediatePropagation();if(b.disabled)return;const t=TX().find(x=>x.id===b.dataset.pagar);if(t)marcarPagas([t.id],!t.paidAt);return}
+  if(ev.target.closest('[data-pagartodas]')){ev.preventDefault();ev.stopImmediatePropagation();const ov=$('kxCmpOv');if(!ov)return;
+   const ids=TX().filter(t=>t.type==='Despesa'&&t.cardId===ov.dataset.card&&(t.date||'').slice(0,7)===ov.dataset.mes&&!t.paidAt).map(t=>t.id);marcarPagas(ids,true)}
+ },true);
  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-edcompra]');if(!b)return;ev.preventDefault();ev.stopPropagation();editarCompra(b.dataset.edcompra)},true);
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('li[data-edcompra]')){ev.preventDefault();editarCompra(ev.target.dataset.edcompra)}});
  /* ---------- Cartões como cartões ---------- */
@@ -401,7 +421,7 @@
     if(ed)editarCartao(ed.dataset.edcard);if(rm&&typeof removeItem==='function')removeItem('cards',rm.dataset.rmcard)})}
   const P=periodo(),desp=TX().filter(t=>t.type==='Despesa'&&t.cardId);
   const cs=CARDS();
-  box.innerHTML=cs.length?cs.map(c=>{const m=desp.filter(t=>t.cardId===c.id),lim=Number(c.limit)||0,fut=soma(m.filter(t=>(t.date||'')>=P.hoje)),mes=soma(m.filter(t=>(t.date||'').slice(0,7)===P.hoje.slice(0,7))),pct=lim>0?Math.min(100,fut/lim*100):0;
+  box.innerHTML=cs.length?cs.map(c=>{const m=desp.filter(t=>t.cardId===c.id),lim=Number(c.limit)||0,fut=soma(m.filter(t=>(t.date||'')>=P.hoje&&!t.paidAt)),mes=soma(m.filter(t=>(t.date||'').slice(0,7)===P.hoje.slice(0,7))),pct=lim>0?Math.min(100,fut/lim*100):0;
    return '<div class="kx-cc"><div class="kx-plast" data-vercartao="'+e(c.id)+'" role="button" tabindex="0" title="Ver compras"><div class="kx-pn">'+e(nomeCartao(c))+'</div><div class="kx-pi">'+e(c.institution||'')+'</div><div class="kx-pl"><small>Disponível</small><b class="kx-m">'+R(Math.max(0,lim-fut))+'</b></div><i class="kx-chip"></i></div>'+
     '<div class="kx-cinfo"><div class="kx-bar"><i style="width:'+pct.toFixed(1)+'%" class="'+(pct>=80?'alto':'')+'"></i></div><div class="kx-crow"><span>Fatura de '+e(mesNome(P.hoje.slice(0,7)))+'</span><b class="kx-m">'+R(mes)+'</b></div><div class="kx-crow"><span>Limite</span><b class="kx-m">'+R(lim)+'</b></div><div class="kx-crow muted"><span>Fecha dia '+e(c.closing||'—')+' · vence dia '+e(c.dueDay||'—')+'</span></div>'+
     '<div class="kx-cact"><button type="button" class="btn primary" data-vercartao="'+e(c.id)+'">Ver compras</button><button type="button" class="btn" data-edcard="'+e(c.id)+'">Editar</button><button type="button" class="btn" data-rmcard="'+e(c.id)+'">Excluir</button></div></div></div>'}).join('')

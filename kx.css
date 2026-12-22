@@ -274,3 +274,18 @@ a:not(.btn):not([data-page]){color:var(--kx-accD)}
 .kx-mseta:hover{background:#ffffff2e}
 .kx-mseta:disabled{opacity:.35;cursor:default;background:transparent}
 .kx-lab{position:relative;z-index:1;margin:16px 0 2px;font-size:14px;opacity:.92}
+
+/* Fatura: pagas e a pagar */
+.kx-cmpst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 2px 8px}
+.kx-cmpst div{background:#F6F7F9;border-radius:12px;padding:10px 12px}
+.kx-cmpst small{display:block;color:#667085;font-size:12px}.kx-cmpst b{font-size:16px}.kx-cmpst b.ok{color:#079455}
+.kx-bar.kx-cmpbar{max-width:none;margin:0 2px 12px}.kx-bar.kx-cmpbar i{background:#12B76A}
+.kx-cmpg{display:flex;justify-content:space-between;margin:14px 2px 0;color:#667085;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kx-todas{margin:6px 2px 0;font-size:13px}
+.kx-cmpl-list li .kx-chk{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:2px solid #D0D5DD;background:#fff;color:transparent;font-size:14px;font-weight:700;cursor:pointer;display:grid;place-items:center;padding:0;margin-right:-2px}
+.kx-cmpl-list li .kx-chk:hover{border-color:#12B76A}
+.kx-cmpl-list li .kx-chk.on{background:#12B76A;border-color:#12B76A;color:#fff}
+.kx-cmpl-list li .kx-chk:disabled{cursor:default;opacity:.8}
+.kx-cmpl-list li>div{flex:1}
+.kx-cmpl-list li.pg b,.kx-cmpl-list li.pg .kx-m{color:#98A2B3}
+.kx-cmpl-list li.pg .kx-m{text-decoration:line-through}
